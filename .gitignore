@@ -1,10 +1,10 @@
 # Supports de cours et archives fournies (non redistribués)
 HAI913*.pdf
 HAI913*.PDF
-starter/
-resources/
-examples/
-boutique-demo/
+/starter/
+/resources/
+/examples/
+/boutique-demo/
 
 # Archive du rendu et sa copie décompressée
 HACHEMREDA_Aly_CHBICHEB_Sami_HAI913I_TP3/
@@ -16,3 +16,7 @@ PASSATION.md
 # Système
 .DS_Store
 Thumbs.db
+
+# Dossier de passation pour la vidéo (hors dépôt)
+/video-windows/
+/video-windows.zip
