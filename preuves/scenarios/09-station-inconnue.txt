@@ -1,0 +1,5 @@
+
+=== scenario 9. station-inconnue
+but : Q2, le quatrième échec, que les sept scénarios fournis ne jouent pas : une station inconnue (404). TRACE : le span serveur du parc répond 404, location.ouverture passe en ERROR avec location.echec.etape=retrait_parc et location.echec.cause=StationInconnue. JOURNAUX : parc.retrait.refuse motif=station_inconnue (parc) et location.ouverture_echouee en WARN (locations), sous le même trace_id.
+  -> HTTP 404  station inconnue du parc : ST-AILLEURS
+  trace 4b523ed240ff503c2ccd1859a07bd850  POST /locations                         11 ms

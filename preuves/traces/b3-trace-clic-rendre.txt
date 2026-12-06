@@ -1,0 +1,72 @@
+
+trace 4df3b38385f01be18f1754af52deb04e   66 span(s)
+--------------------------------------------------------------------------------------------
+action.rendre                                    97.1 ms  100 %  ####################  velos-frontend
+  POST                                           78.9 ms   81 %  ################....  velos-frontend
+    POST /locations/{reference}/restitution      73.1 ms   75 %  ###############.....  locations
+      location.restitution                       67.7 ms   70 %  ##############......  locations
+        LocationJpa.findById                      1.5 ms    2 %  #...................  locations
+          Session.find hai913i.tp3.locations      0.8 ms    1 %  #...................  locations
+            SELECT locations.location             0.2 ms    0 %  #...................  locations
+          Transaction.commit                      0.2 ms    0 %  #...................  locations
+        POST                                     54.7 ms   56 %  ###########.........  locations
+          POST /stations/{code}/depot            53.0 ms   55 %  ###########.........  parc
+            StationJpa.findById                   1.1 ms    1 %  #...................  parc
+              Session.find hai913i.tp3.parc.      0.6 ms    1 %  #...................  parc
+                SELECT parc.station               0.1 ms    0 %  #...................  parc
+              Transaction.commit                  0.1 ms    0 %  #...................  parc
+            VeloJpa.findById                      0.7 ms    1 %  #...................  parc
+              Session.find hai913i.tp3.parc.      0.4 ms    0 %  #...................  parc
+                SELECT parc.velo                  0.1 ms    0 %  #...................  parc
+              Transaction.commit                  0.1 ms    0 %  #...................  parc
+            VeloJpa.countByCodeStation            2.0 ms    2 %  #...................  parc
+              SELECT hai913i.tp3.parc.depot.      0.8 ms    1 %  #...................  parc
+                SELECT parc.velo                  0.1 ms    0 %  #...................  parc
+            VeloJpa.findById                      0.3 ms    0 %  #...................  parc
+              Session.find hai913i.tp3.parc.      0.2 ms    0 %  #...................  parc
+                SELECT parc.velo                  0.0 ms    0 %  #...................  parc
+            Transaction.commit                    0.7 ms    1 %  #...................  parc
+              UPDATE parc.velo                    0.2 ms    0 %  #...................  parc
+            VeloJpa.countByCodeStationAndEta      0.7 ms    1 %  #...................  parc
+              SELECT hai913i.tp3.parc.depot.      0.4 ms    0 %  #...................  parc
+                SELECT parc.velo                  0.1 ms    0 %  #...................  parc
+        LocationJpa.findById                      0.8 ms    1 %  #...................  locations
+          Session.find hai913i.tp3.locations      0.6 ms    1 %  #...................  locations
+            SELECT locations.location             0.1 ms    0 %  #...................  locations
+        LocationJpa.save                          0.2 ms    0 %  #...................  locations
+          Session.merge hai913i.tp3.location      0.1 ms    0 %  #...................  locations
+        Transaction.commit                        6.4 ms    7 %  #...................  locations
+          UPDATE locations.location               0.4 ms    0 %  #...................  locations
+  GET                                            12.4 ms   13 %  ###.................  velos-frontend
+    GET /stations                                 9.8 ms   10 %  ##..................  locations
+      GET                                         7.6 ms    8 %  ##..................  locations
+        GET /stations                             6.0 ms    6 %  #...................  parc
+          StationJpa.findAllByOrderByCodeAsc      1.3 ms    1 %  #...................  parc
+            SELECT hai913i.tp3.parc.depot.jp      0.8 ms    1 %  #...................  parc
+              SELECT parc.station                 0.1 ms    0 %  #...................  parc
+          VeloJpa.countByCodeStationAndEtat       0.7 ms    1 %  #...................  parc
+            SELECT hai913i.tp3.parc.depot.jp      0.3 ms    0 %  #...................  parc
+              SELECT parc.velo                    0.1 ms    0 %  #...................  parc
+          VeloJpa.countByCodeStationAndEtat       0.6 ms    1 %  #...................  parc
+            SELECT hai913i.tp3.parc.depot.jp      0.4 ms    0 %  #...................  parc
+              SELECT parc.velo                    0.2 ms    0 %  #...................  parc
+          VeloJpa.countByCodeStationAndEtat       0.5 ms    0 %  #...................  parc
+            SELECT hai913i.tp3.parc.depot.jp      0.3 ms    0 %  #...................  parc
+              SELECT parc.velo                    0.1 ms    0 %  #...................  parc
+          VeloJpa.countByCodeStationAndEtat       0.5 ms    0 %  #...................  parc
+            SELECT hai913i.tp3.parc.depot.jp      0.3 ms    0 %  #...................  parc
+              SELECT parc.velo                    0.1 ms    0 %  #...................  parc
+          VeloJpa.countByCodeStationAndEtat       0.5 ms    1 %  #...................  parc
+            SELECT hai913i.tp3.parc.depot.jp      0.3 ms    0 %  #...................  parc
+              SELECT parc.velo                    0.1 ms    0 %  #...................  parc
+          VeloJpa.countByCodeStationAndEtat       0.5 ms    1 %  #...................  parc
+            SELECT hai913i.tp3.parc.depot.jp      0.3 ms    0 %  #...................  parc
+              SELECT parc.velo                    0.1 ms    0 %  #...................  parc
+  GET                                             4.6 ms    5 %  #...................  velos-frontend
+    GET /locations                                2.6 ms    3 %  #...................  locations
+      LocationJpa.findAllByOrderByReferenceD      1.2 ms    1 %  #...................  locations
+        SELECT hai913i.tp3.locations.depot.j      0.7 ms    1 %  #...................  locations
+          SELECT locations.location               0.2 ms    0 %  #...................  locations
+--------------------------------------------------------------------------------------------
+services traverses : locations, parc, velos-frontend
+tracers : io.opentelemetry.java-http-client | io.opentelemetry.jdbc | io.opentelemetry.spring-data-1.8 | hai913i.tp3.locations | io.opentelemetry.hibernate-6.0 | io.opentelemetry.tomcat-10.0 | @opentelemetry/browser-instrumentation/fetch | hai913i.tp3.frontend

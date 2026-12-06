@@ -1,0 +1,13 @@
+### node examples/relier-journal-trace.mjs --journal ../preuves/journaux/passe-B/frontend.log --trace 40cd99c677e10279fba2dca60b66af3b
+trace 40cd99c677e10279fba2dca60b66af3b : 1 ligne(s) de ../preuves/journaux/passe-B/frontend.log
+--------------------------------------------------------------------------------------------
+    1 | {"@timestamp":"2026-12-05T22:10:36.621Z","niveau":"INFO","service":"velos-frontend","message":"ui.location_confirmee","location.reference":"L-0001","location.station_depart":"ST-COMEDIE","trace_id":"40cd99c677e10279fba2dca60b66af3b","span_id":"830f8615bf345b35"}
+
+### node examples/relier-journal-trace.mjs --journal ../preuves/journaux/passe-B/locations.log --trace 40cd99c677e10279fba2dca60b66af3b
+trace 40cd99c677e10279fba2dca60b66af3b : 1 ligne(s) de ../preuves/journaux/passe-B/locations.log
+--------------------------------------------------------------------------------------------
+    1 | {"@timestamp":"2026-12-05T22:10:36.605904615Z","log":{"level":"INFO","logger":"hai913i.tp3.locations.service.ServiceLocations"},"process":{"pid":37393,"thread":{"name":"http-nio-8080-exec-7"}},"service":{"name":"locations","version":"1.0.0","node":{}},"message":"location.ouverte","trace_id":"40cd99c677e10279fba2dca60b66af3b","trace_flags":"01","span_id":"3023fc9d5152c402","location":{"reference":"L-0001","station_depart":"ST-COMEDIE","velo":"V-0006"},"ecs":{"version":"8.11"}}
+
+### node examples/relier-journal-trace.mjs --journal ../preuves/journaux/passe-B/parc.log --trace 40cd99c677e10279fba2dca60b66af3b
+la trace 40cd99c677e10279fba2dca60b66af3b n apparait pas dans ../preuves/journaux/passe-B/parc.log.
+

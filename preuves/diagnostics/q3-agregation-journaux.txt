@@ -1,0 +1,17 @@
+Q3 — 24 ligne(s) lue(s) dans ../preuves/journaux/passe-B/locations.log, ../preuves/journaux/passe-B/parc.log
+
+locations ouvertes : 3
+  ST-COMEDIE     3
+
+locations cloturees, par station de depart :
+  ST-COMEDIE     3 cloture(s)     3.15 EUR  duree moyenne 1.0 min
+  TOTAL          3 cloture(s)     3.15 EUR
+
+echecs (Q2, compteurs) :
+    3  location.ouverture_echouee  etape=retrait_parc  cause=MouvementRefuse
+    4  location.ouverture_echouee  etape=retrait_parc  cause=ParcIndisponible
+    2  location.ouverture_echouee  etape=retrait_parc  cause=StationInconnue
+    1  location.ouverture_echouee  etape=verification_abonne  cause=AbonneRefuse
+    2  parc.retrait.refuse  station=ST-AILLEURS  motif=station_inconnue
+    3  parc.retrait.refuse  station=ST-GARE  motif=aucun_velo_disponible
+    3  parc.retrait.refuse  station=ST-PEYROU  motif=station_hors_service

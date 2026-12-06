@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  BONUS D1 — instrumentation par transformation de source, avec Spoon.
+
+  Lit les sources du parc (parc/src/main/java), applique la règle
+  RegleSpanCoucheService sur le MODÈLE Spoon, et réimprime le code
+  transformé dans parc-spoon/src/main/java. Aucune réécriture de texte.
+
+  Ne se lance pas seul : voir scripts/instrumenter-spoon.mjs.
+  Versions testées : JDK 17.0.21.1, Maven 3.8.7, Spoon 11.5.0 (celle de
+  l'annexe du TP 1).
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>hai913i.tp3</groupId>
+  <artifactId>spoon-instrumenteur</artifactId>
+  <version>1.0.0</version>
+
+  <properties>
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>fr.inria.gforge.spoon</groupId>
+      <artifactId>spoon-core</artifactId>
+      <version>11.5.0</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.15.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <configuration>
+          <mainClass>hai913i.tp3.spoon.Instrumenteur</mainClass>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

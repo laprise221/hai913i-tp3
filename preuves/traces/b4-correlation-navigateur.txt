@@ -1,0 +1,11 @@
+JOURNAL  ../preuves/journaux/passe-B/frontend.log
+  {"@timestamp":"2026-12-05T22:10:36.621Z","niveau":"INFO","service":"velos-frontend","message":"ui.location_confirmee","location.reference":"L-0001","location.station_depart":"ST-COMEDIE","trace_id":"40cd99c677e10279fba2dca60b66af3b","span_id":"830f8615bf345b35"}
+  trace_id=40cd99c677e10279fba2dca60b66af3b  span_id=830f8615bf345b35
+
+TRACE  40cd99c677e10279fba2dca60b66af3b (59 spans, services : locations, parc, velos-frontend)
+  span « action.louer »  service=velos-frontend  tracer=hai913i.tp3.frontend
+  TraceId=40cd99c677e10279fba2dca60b66af3b  SpanId=830f8615bf345b35  ParentSpanId=(racine)
+  statut=UNSET  duree=266.3 ms  evenements=[]
+  attributs={"location.reference":"L-0001","location.station_depart":"ST-COMEDIE"}
+
+meme TraceId : OUI   meme SpanId : OUI

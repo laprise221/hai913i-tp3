@@ -1,0 +1,20 @@
+=== 1. fichiers de journal sous « ../preuves/journaux » ===
+  ../preuves/journaux/passe-A-verification/locations-console.txt secret=0  fragment=0  champ=0  adresse=0  domaine_seul=0
+  ../preuves/journaux/passe-A-verification/locations.log secret=0  fragment=0  champ=0  adresse=0  domaine_seul=0
+  ../preuves/journaux/passe-A-verification/parc-console.txt secret=0  fragment=0  champ=0  adresse=0  domaine_seul=0
+  ../preuves/journaux/passe-A-verification/parc.log secret=0  fragment=0  champ=0  adresse=0  domaine_seul=0
+  ../preuves/journaux/passe-B/frontend-propagation-cassee.log secret=0  fragment=0  champ=0  adresse=0  domaine_seul=0
+  ../preuves/journaux/passe-B/frontend.log secret=0  fragment=0  champ=0  adresse=0  domaine_seul=0
+  ../preuves/journaux/passe-B/locations-console.txt secret=0  fragment=0  champ=0  adresse=0  domaine_seul=0
+  ../preuves/journaux/passe-B/locations.log secret=0  fragment=0  champ=0  adresse=0  domaine_seul=0
+  ../preuves/journaux/passe-B/parc-console.txt secret=0  fragment=0  champ=0  adresse=0  domaine_seul=0
+  ../preuves/journaux/passe-B/parc.log     secret=0  fragment=0  champ=0  adresse=0  domaine_seul=0
+
+=== 2. spans stockés par Jaeger ===
+  service « parc »                         secret=0  fragment=0  champ=0  adresse=0  domaine_seul=0
+  service « locations »                    secret=0  fragment=0  champ=0  adresse=0  domaine_seul=0
+  service « velos-frontend »               secret=0  fragment=0  champ=0  adresse=0  domaine_seul=0
+
+OK : 13 source(s) inspectée(s). Aucun mot de passe, même
+     tronqué, aucun nom de champ interdit, aucune adresse complète.
+     Seul le domaine subsiste, ce qui était l'intention.

@@ -1,0 +1,20 @@
+C3 — copie fraiche (sans target/, node_modules/, .angular/, JAR, journaux/), 2026-12-05T23:16:10+01:00
+copie : tar de source/ avec ces exclusions, puis les seules commandes du README :
+
+$ node resources/telecharger-agent.mjs
+telechargement de l agent 2.32.0 ...
+  depuis https://repo1.maven.org/maven2/io/opentelemetry/javaagent/opentelemetry-javaagent/2.32.0/opentelemetry-javaagent-2.32.0.jar
+$ mvn -f parc/pom.xml clean package && mvn -f locations/pom.xml clean package
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.173 s -- in hai913i.tp3.locations.api.ApplicationTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.164 s -- in hai913i.tp3.locations.service.ServiceLocationsTelemetrieTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.216 s -- in hai913i.tp3.parc.service.ServiceParcTest
+Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in hai913i.tp3.locations.service.ServiceLocationsTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in hai913i.tp3.locations.service.TarifTest
+$ cd frontend && npm ci && npm test -- --watch=false && npx ng build
+  Test Files 3 passed (3) / Tests 17 passed (17) ; build OK
+$ npm run observabilite ; npm run parc ; npm run locations ; npm run frontend   (4 terminaux)
+$ npm run verifier   -> OK : le socle fonctionnel est conforme (21 controles).
+$ npm run scenarios  -> 7 scenarios, le plus long : 6. rapport d exploitation 512 ms
+$ npm run scenario:navigateur  -> 6 gestes, 6 TraceId (voir 08-navigateur.txt pour la passe de reference)
+$ npm run scenarios:ajoutes   -> 404 station inconnue ; 5 x 200 rapport
+$ npm run sentinelle -> OK : 6 source(s) inspectee(s) (3 fichiers de journal + 3 services Jaeger)

@@ -1,0 +1,48 @@
+# Chaîne d'observabilité du TP 3 : un Collector OpenTelemetry et un Jaeger.
+#
+#     docker compose -f observabilite/docker-compose.yml up -d     (démarrer)
+#     docker compose -f observabilite/docker-compose.yml logs -f collector
+#     docker compose -f observabilite/docker-compose.yml down      (arrêter)
+#
+# Seule l'INFRASTRUCTURE est conteneurisée. Les deux services Java et le
+# frontal se lancent sur la machine (scripts/demarrer.mjs, npm start) : on
+# veut voir l'agent s'attacher à une JVM qu'on démarre soi-même, et pouvoir
+# relancer l'application sans toucher à la chaîne.
+#
+# Topologie (B1) : rien ne parle directement à Jaeger.
+#
+#   parc (8081) ──┐ OTLP/gRPC :4317
+#   locations ────┤                 ┌─────────────┐  OTLP/gRPC   ┌────────┐
+#   navigateur ───┘ OTLP/HTTP :4318 │  Collector  │ ───────────▶ │ Jaeger │ :16686
+#                   (avec CORS)     └─────────────┘  (réseau     └────────┘
+#                                                     interne)
+#
+# Versions ÉPINGLÉES, jamais « latest » : une chaîne qui change de version
+# d'une exécution à l'autre rend les traces incomparables.
+
+name: velos-observabilite
+
+services:
+  collector:
+    image: otel/opentelemetry-collector:0.162.0
+    container_name: velos-collector
+    command: ["--config=/etc/otel/config.yaml"]
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel/config.yaml:ro
+    ports:
+      - "4317:4317"   # OTLP/gRPC : les deux agents Java
+      - "4318:4318"   # OTLP/HTTP : le navigateur (contrôle préalable CORS)
+    depends_on:
+      - jaeger
+    restart: unless-stopped
+
+  jaeger:
+    image: jaegertracing/jaeger:2.22.0
+    container_name: velos-jaeger
+    ports:
+      - "16686:16686" # interface web et API de consultation
+    # Les ports OTLP de Jaeger ne sont PAS publiés sur l'hôte : seul le
+    # Collector, sur le réseau interne de Compose, peut lui écrire.
+    expose:
+      - "4317"
+    restart: unless-stopped

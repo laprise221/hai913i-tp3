@@ -1,0 +1,22 @@
+digraph architecture {
+  rankdir=LR; fontname="Helvetica";
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+  subgraph cluster_nav { label="navigateur"; style=dashed; color="#888888";
+    fe [label="frontend (Angular 21)\n:4200\nParcPage -> ParcStore -> ParcApi\n+ core/observabilite (SDK OTel web)", fillcolor="#dbeafe"]; }
+  subgraph cluster_loc { label="processus locations (JVM + agent OTel)"; style=dashed; color="#888888";
+    lc [label="LocationsController\n(api)", fillcolor="#fde68a"];
+    ls [label="ServiceLocations\n(service)\nspans location.ouverture / .restitution", fillcolor="#fde68a"];
+    lp [label="ClientParcHttp\n(parc, java.net.http)", fillcolor="#fde68a"];
+    ld [label="LocationDepotJpa\n(depot, Spring Data)", fillcolor="#fde68a"];
+    h2l [label="H2 locations", shape=cylinder, fillcolor="#f3f4f6"];
+    lc -> ls; ls -> lp; ls -> ld; ld -> h2l [label="JDBC"]; }
+  subgraph cluster_parc { label="processus parc (JVM + agent OTel)"; style=dashed; color="#888888";
+    pc [label="ParcController\n(api)", fillcolor="#ddd6fe"];
+    ps [label="ServiceParc\n(service)\n@WithSpan parc.consolidation_indice", fillcolor="#ddd6fe"];
+    pd [label="ParcDepotJpa\n(depot, Spring Data)", fillcolor="#ddd6fe"];
+    h2p [label="H2 parc", shape=cylinder, fillcolor="#f3f4f6"];
+    pc -> ps -> pd; pd -> h2p [label="JDBC"]; }
+  fe -> lc [label="HTTP :8080\n+ traceparent"];
+  lp -> pc [label="HTTP :8081\n+ traceparent"];
+}

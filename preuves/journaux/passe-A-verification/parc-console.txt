@@ -1,0 +1,8 @@
+demarrage du service « parc » sur le port 8081 — Ctrl-C pour arreter
+agent OpenTelemetry attache, export OTLP/gRPC vers le Collector (localhost:4317)
+journal structure : journaux/parc.log
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[otel.javaagent 2026-12-05 23:09:53:449 +0100] [main] INFO io.opentelemetry.javaagent.tooling.VersionLogger - opentelemetry-javaagent - version: 2.32.0
+23:10:10.453 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-GARE" parc.refus.motif="aucun_velo_disponible" {trace_id=737c90a14839c5db643145a83f03cb88 span_id=d554644057ee8141}
+23:10:10.498 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-PEYROU" parc.refus.motif="station_hors_service" {trace_id=4c9b4163477c1722d0614240e0ad455e span_id=4f1768289f7c4483}
+23:10:10.515 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-AILLEURS" parc.refus.motif="station_inconnue" {trace_id=caa029cb7b709aff29909ca4094518fc span_id=7b6aead809fb46d1}

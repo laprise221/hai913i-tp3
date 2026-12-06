@@ -1,0 +1,19 @@
+
+trace 729f4f694a3c9ccc9236df99d92fc05e   13 span(s)
+--------------------------------------------------------------------------------------------
+action.louer                                     14.5 ms  100 %  ####################  velos-frontend  ERREUR
+  POST                                           14.2 ms   98 %  ####################  velos-frontend  ERREUR
+    POST /locations                              11.4 ms   79 %  ################....  locations
+      location.ouverture                          9.1 ms   63 %  #############.......  locations  ERREUR
+        POST                                      6.2 ms   43 %  #########...........  locations  ERREUR
+          POST /stations/{code}/retrait           4.2 ms   29 %  ######..............  parc
+            StationJpa.findById                   1.2 ms    8 %  ##..................  parc
+              Session.find hai913i.tp3.parc.      0.6 ms    4 %  #...................  parc
+                SELECT parc.station               0.1 ms    1 %  #...................  parc
+              Transaction.commit                  0.1 ms    1 %  #...................  parc
+            VeloJpa.findByCodeStationAndEtat      0.9 ms    6 %  #...................  parc
+              SELECT hai913i.tp3.parc.depot.      0.4 ms    3 %  #...................  parc
+                SELECT parc.velo                  0.2 ms    1 %  #...................  parc
+--------------------------------------------------------------------------------------------
+services traverses : locations, parc, velos-frontend
+tracers : io.opentelemetry.java-http-client | io.opentelemetry.tomcat-10.0 | hai913i.tp3.locations | io.opentelemetry.jdbc | io.opentelemetry.hibernate-6.0 | io.opentelemetry.spring-data-1.8 | @opentelemetry/browser-instrumentation/fetch | hai913i.tp3.frontend

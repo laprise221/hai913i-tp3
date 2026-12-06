@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1195" height="690" font-family="Helvetica, Arial, sans-serif" font-size="11">
+<defs><marker id="f" markerWidth="9" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#333"/></marker></defs>
+<rect width="1195" height="690" fill="white"/>
+<rect x="140" y="10" width="120" height="38" rx="6" fill="#eef2ff" stroke="#6366f1"/>
+<text x="200" y="26" text-anchor="middle" font-weight="bold">Navigateur</text>
+<text x="200" y="40" text-anchor="middle" font-weight="normal">(velos-frontend)</text>
+<line x1="200" y1="48" x2="200" y2="680" stroke="#aaa" stroke-dasharray="4 4"/>
+<rect x="315" y="10" width="120" height="38" rx="6" fill="#eef2ff" stroke="#6366f1"/>
+<text x="375" y="26" text-anchor="middle" font-weight="bold">locations</text>
+<text x="375" y="40" text-anchor="middle" font-weight="normal">:8080</text>
+<line x1="375" y1="48" x2="375" y2="680" stroke="#aaa" stroke-dasharray="4 4"/>
+<rect x="490" y="10" width="120" height="38" rx="6" fill="#eef2ff" stroke="#6366f1"/>
+<text x="550" y="26" text-anchor="middle" font-weight="bold">H2</text>
+<text x="550" y="40" text-anchor="middle" font-weight="normal">locations</text>
+<line x1="550" y1="48" x2="550" y2="680" stroke="#aaa" stroke-dasharray="4 4"/>
+<rect x="665" y="10" width="120" height="38" rx="6" fill="#eef2ff" stroke="#6366f1"/>
+<text x="725" y="26" text-anchor="middle" font-weight="bold">parc</text>
+<text x="725" y="40" text-anchor="middle" font-weight="normal">:8081</text>
+<line x1="725" y1="48" x2="725" y2="680" stroke="#aaa" stroke-dasharray="4 4"/>
+<rect x="840" y="10" width="120" height="38" rx="6" fill="#eef2ff" stroke="#6366f1"/>
+<text x="900" y="26" text-anchor="middle" font-weight="bold">H2</text>
+<text x="900" y="40" text-anchor="middle" font-weight="normal">parc</text>
+<line x1="900" y1="48" x2="900" y2="680" stroke="#aaa" stroke-dasharray="4 4"/>
+<rect x="1015" y="10" width="120" height="38" rx="6" fill="#eef2ff" stroke="#6366f1"/>
+<text x="1075" y="26" text-anchor="middle" font-weight="bold">Collector</text>
+<text x="1075" y="40" text-anchor="middle" font-weight="normal">:4317/:4318</text>
+<line x1="1075" y1="48" x2="1075" y2="680" stroke="#aaa" stroke-dasharray="4 4"/>
+<rect x="180" y="62" width="377.8" height="19" fill="#fef9c3" stroke="#ca8a04"/>
+<text x="186" y="75">clic « Louer » : span action.louer (racine, TraceId 40cd99c6…)</text>
+<line x1="200" y1="113" x2="375" y2="113" stroke="#333" marker-end="url(#f)"/>
+<text x="287.5" y="108" text-anchor="middle" fill="#333">POST /locations  traceparent: 00-40cd99c6…-70626324…-01</text>
+<rect x="355" y="138" width="436.8" height="19" fill="#fef9c3" stroke="#ca8a04"/>
+<text x="361" y="151">span SERVER POST /locations (parent 70626324…) ; span location.ouverture</text>
+<rect x="355" y="176" width="401.40000000000003" height="19" fill="#fef9c3" stroke="#ca8a04"/>
+<text x="361" y="189">Abonnes.verifier : événement abonne.verifie (rien d’autre ne sort)</text>
+<line x1="375" y1="227" x2="725" y2="227" stroke="#333" marker-end="url(#f)"/>
+<text x="550.0" y="222" text-anchor="middle" fill="#333">POST /stations/ST-COMEDIE/retrait  traceparent: …-1966de30…</text>
+<line x1="725" y1="265" x2="900" y2="265" stroke="#333" marker-end="url(#f)"/>
+<text x="812.5" y="260" text-anchor="middle" fill="#333">SELECT station, SELECT velo, UPDATE velo (JDBC)</text>
+<line x1="725" y1="303" x2="375" y2="303" stroke="#333" stroke-dasharray="6 4" marker-end="url(#f)"/>
+<text x="550.0" y="298" text-anchor="middle" fill="#333">200 {V-0006}</text>
+<line x1="375" y1="341" x2="550" y2="341" stroke="#333" marker-end="url(#f)"/>
+<text x="462.5" y="336" text-anchor="middle" fill="#333">SELECT count, INSERT location</text>
+<rect x="355" y="366" width="495.8" height="19" fill="#fef9c3" stroke="#ca8a04"/>
+<text x="361" y="379">journal INFO location.ouverte {reference, station_depart, velo, trace_id, span_id}</text>
+<line x1="375" y1="417" x2="200" y2="417" stroke="#333" stroke-dasharray="6 4" marker-end="url(#f)"/>
+<text x="287.5" y="412" text-anchor="middle" fill="#333">201 {L-0001}</text>
+<line x1="200" y1="455" x2="375" y2="455" stroke="#333" marker-end="url(#f)"/>
+<text x="287.5" y="450" text-anchor="middle" fill="#333">GET /stations, GET /locations (rafraîchissement, même TraceId)</text>
+<rect x="180" y="480" width="448.6" height="19" fill="#fef9c3" stroke="#ca8a04"/>
+<text x="186" y="493">console INFO ui.location_confirmee {trace_id 40cd99c6…, span_id 830f8615…}</text>
+<line x1="200" y1="531" x2="1075" y2="531" stroke="#2563eb" stroke-dasharray="6 4" marker-end="url(#f)"/>
+<text x="637.5" y="526" text-anchor="middle" fill="#2563eb">spans du navigateur, OTLP/HTTP, par lot (≤ 500 ms)</text>
+<line x1="375" y1="569" x2="1075" y2="569" stroke="#2563eb" stroke-dasharray="6 4" marker-end="url(#f)"/>
+<text x="725.0" y="564" text-anchor="middle" fill="#2563eb">spans de locations, OTLP/gRPC, par lot</text>
+<line x1="725" y1="607" x2="1075" y2="607" stroke="#2563eb" stroke-dasharray="6 4" marker-end="url(#f)"/>
+<text x="900.0" y="602" text-anchor="middle" fill="#2563eb">spans du parc, OTLP/gRPC, par lot</text>
+</svg>

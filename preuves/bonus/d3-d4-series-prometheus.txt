@@ -1,0 +1,22 @@
+Prometheus (http://localhost:9090) — requete : velos_locations_ouvertures_total
+5 serie(s)
+  location_resultat=abonne_refuse      location_station_depart=non_verifiee  valeur=  2   (job=velos/locations)
+  location_resultat=aucun_velo         location_station_depart=ST-GARE       valeur=  3   (job=velos/locations)
+  location_resultat=ouverte            location_station_depart=ST-COMEDIE    valeur=  3   (job=velos/locations)
+  location_resultat=parc_indisponible  location_station_depart=non_verifiee  valeur=  3   (job=velos/locations)
+  location_resultat=station_inconnue   location_station_depart=non_verifiee  valeur=  2   (job=velos/locations)
+
+part de chaque resultat : sum by (location_resultat) (velos_locations_ouvertures_total) / scalar(sum(velos_locations_ouvertures_total))
+  aucun_velo          23.1 %
+  ouverte             23.1 %
+  parc_indisponible   23.1 %
+  abonne_refuse       15.4 %
+  station_inconnue    15.4 %
+cible http://collector:8889/metrics up
+
+apres 4 passes supplementaires (scenarios 1-7 + 9) : sum by (location_resultat) (velos_locations_ouvertures_total)
+  abonne_refuse      6
+  aucun_velo         7
+  ouverte            7
+  parc_indisponible  7
+  station_inconnue   6

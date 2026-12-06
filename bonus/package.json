@@ -1,0 +1,26 @@
+{
+  "name": "velos-tp3",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HAI913I TP 3 — COPIE BONUS (D1 à D4) de source/. Raccourcis d'orchestration.",
+  "type": "module",
+  "scripts": {
+    "agent": "node resources/telecharger-agent.mjs",
+    "observabilite": "docker compose -f observabilite/docker-compose.yml up -d",
+    "observabilite:arret": "docker compose -f observabilite/docker-compose.yml down",
+    "parc": "node scripts/demarrer.mjs parc --agent --fichier",
+    "locations": "node scripts/demarrer.mjs locations --agent --fichier",
+    "parc:nu": "node scripts/demarrer.mjs parc",
+    "locations:nu": "node scripts/demarrer.mjs locations",
+    "frontend": "cd frontend && npm start",
+    "verifier": "node resources/verifier-fonctionnel.mjs",
+    "scenarios": "node resources/scenarios.mjs",
+    "scenario:navigateur": "node scripts/scenario-navigateur.mjs",
+    "scenarios:ajoutes": "node scripts/scenarios-supplementaires.mjs",
+    "sentinelle": "node resources/verifier-confidentialite.mjs --journaux journaux",
+    "q3": "node scripts/agreger-journaux.mjs journaux/locations.log journaux/parc.log",
+    "spoon": "node scripts/instrumenter-spoon.mjs",
+    "parc-spoon": "node scripts/demarrer.mjs parc-spoon --agent --fichier",
+    "d2": "node scripts/comparer-avant-apres.mjs"
+  }
+}

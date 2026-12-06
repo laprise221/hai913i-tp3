@@ -1,0 +1,26 @@
+
+trace 7f3606536ce69c9e3f5981a77f4357f8   20 span(s)
+--------------------------------------------------------------------------------------------
+GET /locations/{reference}/rapport              509.3 ms  100 %  ####################  locations
+  LocationJpa.findById                            1.1 ms    0 %  #...................  locations
+    Session.find hai913i.tp3.locations.depot      0.4 ms    0 %  #...................  locations
+      SELECT locations.location                   0.0 ms    0 %  #...................  locations
+    Transaction.commit                            0.1 ms    0 %  #...................  locations
+  GET                                           505.6 ms   99 %  ####################  locations
+    GET /stations/{code}/indice-rotation        504.1 ms   99 %  ####################  parc-spoon
+      parc.indice_rotation                      502.7 ms   99 %  ####################  parc-spoon
+        parc.station                              1.1 ms    0 %  #...................  parc-spoon
+          StationJpa.findById                     1.1 ms    0 %  #...................  parc-spoon
+            Session.find hai913i.tp3.parc.de      0.5 ms    0 %  #...................  parc-spoon
+              SELECT parc.station                 0.1 ms    0 %  #...................  parc-spoon
+            Transaction.commit                    0.1 ms    0 %  #...................  parc-spoon
+        VeloJpa.findByCodeStationOrderByIden      1.1 ms    0 %  #...................  parc-spoon
+          SELECT hai913i.tp3.parc.depot.jpa.      0.7 ms    0 %  #...................  parc-spoon
+            SELECT parc.velo                      0.1 ms    0 %  #...................  parc-spoon
+        parc.consolidation_indice               500.3 ms   98 %  ####################  parc-spoon
+  LocationJpa.countByCodeDepart                   0.9 ms    0 %  #...................  locations
+    SELECT hai913i.tp3.locations.depot.jpa.L      0.4 ms    0 %  #...................  locations
+      SELECT locations.location                   0.1 ms    0 %  #...................  locations
+--------------------------------------------------------------------------------------------
+services traverses : locations, parc-spoon
+tracers : io.opentelemetry.spring-data-1.8 | io.opentelemetry.hibernate-6.0 | io.opentelemetry.jdbc | io.opentelemetry.opentelemetry-instrumentation-annotations-1.16 | io.opentelemetry.tomcat-10.0 | io.opentelemetry.java-http-client

@@ -1,0 +1,24 @@
+HAI913I - TP3 Observabilite logicielle - liens du rendu
+=======================================================
+
+Binome : [NOM1 Prenom1] - [NOM2 Prenom2]
+
+Depot Git (code source)
+-----------------------
+[URL du depot - source/ pour les parties A a C, bonus/ pour la partie D]
+Acces : [a donner a l'equipe pedagogique]
+Commit correspondant au rendu : [empreinte du commit]
+
+Video de demonstration
+----------------------
+[URL de la video si elle est hebergee a l'exterieur - ou "incluse dans l'archive :
+video/demonstration.mp4"] - scenario a suivre : video/scenario.md
+Acces : [non repertoriee / publique] - le lien doit rester valide pendant toute la correction.
+
+Remarques
+---------
+- Les memes liens figurent dans le compte-rendu (page de titre) et dans le README.
+- L'archive contient : Compte-Rendu.pdf, README.pdf, liens.txt, source/ et bonus/ (sans target/,
+  node_modules/, .angular/, JAR ni agent), preuves/ (journaux, traces, diagnostics, scenarios,
+  validation, bonus), video/.
+- L'agent OpenTelemetry se telecharge : node resources/telecharger-agent.mjs

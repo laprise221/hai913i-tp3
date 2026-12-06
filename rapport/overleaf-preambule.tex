@@ -1,0 +1,96 @@
+% Compte-rendu du TP 3 — Observabilité logicielle (HAI913I)
+% Compilateur : pdfLaTeX (celui d'Overleaf par défaut). Images attendues dans images/.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage[french]{babel}
+\usepackage[a4paper,margin=2cm,top=2cm,bottom=2.2cm]{geometry}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage{xltabular}
+\usepackage{fvextra}
+\usepackage{tcolorbox}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+% caractères absents des polices T1
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{2194}{\ensuremath{\leftrightarrow}}
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\DeclareUnicodeCharacter{1D49}{\textsuperscript{e}}
+\DeclareUnicodeCharacter{26A0}{}
+\DeclareUnicodeCharacter{FE0F}{}
+
+\definecolor{titre}{HTML}{233A63}
+\definecolor{accent}{HTML}{5B5CF6}
+\definecolor{entete}{HTML}{E8EDF6}
+\definecolor{avert}{HTML}{F0A020}
+\definecolor{lien}{HTML}{1F5AA6}
+\hypersetup{colorlinks=true,linkcolor=titre,urlcolor=lien}
+
+\titleformat{\section}{\Large\bfseries\color{titre}}{\thesection.}{0.6em}{}[\vspace{-0.4em}{\color{titre!30}\titlerule}]
+\titleformat{\subsection}{\large\bfseries\color{titre!85}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.6em}{}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\captionsetup{font=small,labelfont=bf,labelsep=endash}
+\setlist{itemsep=0.15em,topsep=0.3em}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\color{gray}\thepage\ / \pageref{LastPage}}
+\fancyfoot[R]{\small\color{gray}HAI913I — TP 3}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\large Université de Montpellier — Faculté des Sciences\par}
+\vspace{0.4cm}
+{\large HAI913I — Évolution et restructuration des logiciels\par}
+\vspace{3cm}
+{\color{titre}\rule{\linewidth}{1.2pt}\par}
+\vspace{0.5cm}
+{\Huge\bfseries\color{titre} TP 3 — Observabilité logicielle\par}
+\vspace{0.3cm}
+{\Large Compte-rendu\par}
+\vspace{0.4cm}
+{\color{titre}\rule{\linewidth}{1.2pt}\par}
+\vspace{2.5cm}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{|l|l|l|l|}
+\hline
+\rowcolor{entete}\textbf{Binôme} & \textbf{Prénom, nom} & \textbf{Numéro étudiant} & \textbf{Parcours} \\ \hline
+Membre 1 & \emph{[à compléter]} & \emph{[à compléter]} & \emph{[GL / ICO]} \\ \hline
+Membre 2 & \emph{[à compléter]} & \emph{[à compléter]} & \emph{[GL / ICO]} \\ \hline
+\end{tabular}
+\vfill
+\begin{tabular}{rl}
+\textbf{Enseignant responsable :} & Bachar Rima \\
+\textbf{Année universitaire :} & 2026–2027 \\
+\textbf{Date :} & \emph{[à compléter]} \\
+\textbf{Dépôt Git :} & \emph{[URL, voir \texttt{liens.txt}]} \\
+\textbf{Vidéo de démonstration :} & \emph{[URL ou \texttt{video/demonstration.mp4}]} \\
+\end{tabular}
+\end{titlepage}
+
+\tableofcontents
+\bigskip
+
+%%CORPS%%
+
+\end{document}

@@ -1,0 +1,4 @@
+demarrage du service « parc » sur le port 8081 — Ctrl-C pour arreter
+agent OpenTelemetry attache, export OTLP/gRPC vers le Collector (localhost:4317)
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[otel.javaagent 2026-12-05 22:57:40:332 +0100] [main] INFO io.opentelemetry.javaagent.tooling.VersionLogger - opentelemetry-javaagent - version: 2.32.0

@@ -1,0 +1,25 @@
+digraph chaine {
+  rankdir=LR; fontname="Helvetica";
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+  fe [label="velos-frontend\nWebTracerProvider\nFetchInstrumentation\n(telemetrie.ts)", fillcolor="#dbeafe"];
+  loc [label="locations\nagent Java 2.32.0\n+ API (spans manuels)", fillcolor="#fde68a"];
+  pa [label="parc\nagent Java 2.32.0\n+ @WithSpan", fillcolor="#ddd6fe"];
+  subgraph cluster_docker { label="docker compose « velos-observabilite » (versions épinglées)"; style=dashed; color="#888888";
+    subgraph cluster_col { label="Collector 0.162.0"; style=filled; fillcolor="#f8fafc"; color="#94a3b8";
+      rx [label="receiver otlp\ngRPC :4317\nHTTP :4318 (CORS :4200)", fillcolor="#ecfeff"];
+      bp [label="processor\nbatch (1 s)", fillcolor="#ecfeff"];
+      ex [label="exporters\notlp_grpc/jaeger\ndebug", fillcolor="#ecfeff"];
+      rx -> bp -> ex; }
+    jg [label="Jaeger 2.22.0\nUI + API :16686\n(stockage mémoire)", fillcolor="#dcfce7"]; }
+  fe -> rx [label="OTLP/HTTP JSON\n(lots de 500 ms)"];
+  loc -> rx [label="OTLP/gRPC"];
+  pa -> rx [label="OTLP/gRPC"];
+  ex -> jg [label="OTLP/gRPC\n(réseau interne)"];
+  j1 [label="journaux/parc.log\njournaux/locations.log\n(JSON ECS, trace_id/span_id)", shape=note, fillcolor="#fef9c3"];
+  j2 [label="console du navigateur\n-> journaux/frontend.log\n(JSON, trace_id/span_id)", shape=note, fillcolor="#fef9c3"];
+  loc -> j1 [style=dashed, label="SLF4J/Logback"]; pa -> j1 [style=dashed];
+  fe -> j2 [style=dashed];
+  outils [label="lire-trace.mjs · relier-journal-trace.mjs\nprouver.mjs · agreger-journaux.mjs\nverifier-confidentialite.mjs", fillcolor="#f3f4f6"];
+  jg -> outils [label="API v3"]; j1 -> outils [label="TraceId"]; j2 -> outils;
+}

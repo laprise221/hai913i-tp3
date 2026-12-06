@@ -1,0 +1,2 @@
+Jaeger, trace df1fa149... : cles interdites presentes = aucune
+cles conservees : code.function, code.namespace, db.connection_string, db.name, db.operation, db.sql.table, db.statement, db.system, db.user, http.request.method, http.response.status_code, http.route, location.reference, location.station_depart, location.velo, network.protocol.version, server.address, server.port, thread.id, thread.name, url.full, url.path, url.scheme

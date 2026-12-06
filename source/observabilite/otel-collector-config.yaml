@@ -1,0 +1,56 @@
+# OpenTelemetry Collector 0.162.0 — configuration du TP 3.
+#
+# Le Collector reçoit, traite et exporte. Il est le SEUL point d'entrée de
+# la télémétrie : les agents Java et le navigateur lui parlent, lui seul
+# parle à Jaeger.
+#
+# Il est indispensable ici pour une raison concrète : le navigateur émet
+# des spans, et il lui faut un récepteur OTLP qui réponde au contrôle
+# préalable CORS de l'origine http://localhost:4200.
+
+receivers:
+  otlp:
+    protocols:
+      # Les deux agents Java exportent en gRPC (protocole par défaut de
+      # l'agent 2.x quand on le fixe explicitement, voir scripts/lib.mjs).
+      grpc:
+        endpoint: 0.0.0.0:4317
+      # Le navigateur exporte en OTLP/HTTP + JSON. Ce type de contenu n'est
+      # pas « simple » au sens CORS : chaque envoi est précédé d'une requête
+      # OPTIONS, à laquelle ce bloc répond.
+      http:
+        endpoint: 0.0.0.0:4318
+        cors:
+          # Une origine explicite, jamais « * ».
+          allowed_origins:
+            - http://localhost:4200
+          max_age: 7200
+
+processors:
+  # Un seul traitement : la mise en lot, qui réduit le nombre d'envois
+  # vers Jaeger. Aucun traitement « pour faire riche ».
+  batch:
+    timeout: 1s
+
+exporters:
+  # Vers Jaeger, en OTLP (Jaeger 2 l'accepte nativement). Le type s'écrit
+  # otlp_grpc : « otlp » seul est un alias déprécié dans cette version.
+  otlp_grpc/jaeger:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+
+  # Diagnostic : `docker compose ... logs -f collector` montre ce qui entre
+  # (un résumé par lot, sans le contenu des attributs).
+  debug:
+    verbosity: basic
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlp_grpc/jaeger, debug]
+  telemetry:
+    logs:
+      level: info

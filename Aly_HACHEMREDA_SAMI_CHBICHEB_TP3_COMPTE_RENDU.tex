@@ -1,0 +1,968 @@
+\documentclass[12pt,a4paper]{article}
+
+% --------------------
+% Packages de base
+% --------------------
+\usepackage[french]{babel}
+\usepackage{xltabular}
+\usepackage{fancyvrb} 
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{authblk}
+\usepackage{caption}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{trees,positioning,shapes,arrows,arrows.meta,fit,backgrounds,shapes.geometric}
+\usepackage[table]{xcolor}
+\usepackage{fvextra}
+\definecolor{accent}{HTML}{5B5CF6}
+\definecolor{entete}{HTML}{E8EDF6}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{2194}{\ensuremath{\leftrightarrow}}
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+\DeclareUnicodeCharacter{1D49}{\textsuperscript{e}}
+
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{mdframed}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\geometry{a4paper, margin=2.5cm}
+
+\graphicspath{{captures/}{capture/}}
+
+% --------------------
+% Couleurs
+% --------------------
+\definecolor{linkblue}{RGB}{0,86,179}
+\definecolor{primarypurple}{RGB}{91,92,246}
+\definecolor{lightgray}{RGB}{245,245,250}
+\definecolor{codegray}{RGB}{240,240,245}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=linkblue,
+  urlcolor=linkblue,
+  citecolor=linkblue
+}
+
+% --------------------
+% Listings
+% --------------------
+\lstdefinestyle{mystyle}{
+  backgroundcolor=\color{codegray},
+  basicstyle=\ttfamily\small,
+  numbers=left, numberstyle=\tiny\color{gray}, numbersep=8pt,
+  showstringspaces=false,
+  frame=single,
+  rulecolor=\color{gray!40},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  keywordstyle=\color{primarypurple}\bfseries,
+  stringstyle=\color{magenta!70!black},
+  commentstyle=\itshape\color{gray!70},
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ê}{{\^e}}1 {ç}{{\c{c}}}1,
+}
+\lstset{style=mystyle}
+
+% Langages utilisés dans le rapport
+\lstdefinelanguage{yaml}{
+  keywords={true,false,null},
+  comment=[l]{\#},
+  morestring=[b]",
+  morestring=[b]',
+}
+\lstdefinelanguage{docker}{
+  keywords={FROM,WORKDIR,COPY,RUN,USER,EXPOSE,CMD,ENV,ARG},
+  comment=[l]{\#},
+  morestring=[b]",
+}
+\lstdefinelanguage{nginx}{
+  keywords={upstream,server,listen,location,proxy_pass,proxy_set_header},
+  comment=[l]{\#},
+}
+\lstdefinestyle{shell}{language=bash,keywordstyle=\color{black}}
+
+% --------------------
+% Ajouts propres à ce rapport
+% --------------------
+% sorties de l'outil : pas de numéros de ligne, police plus petite
+\lstdefinestyle{sortie}{
+  numbers=none,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{black},
+}
+% colonnes de tableau alignées à gauche, à largeur automatique
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+% option de la ligne de commande (évite toute ligature sur --)
+\newcommand{\opt}[1]{\texttt{-{}-#1}}
+% identifiant ou nom de code
+\newcommand{\code}[1]{\texttt{#1}}
+% coche pour les tableaux de validation
+\newcommand{\ok}{\textcolor{primarypurple}{\textbf{conforme}}}
+% texte que le binôme doit compléter
+\newcommand{\acompleter}[1]{\textcolor{magenta!70!black}{\textbf{[#1]}}}
+
+% --------------------
+% Encadrés info
+% --------------------
+\newmdenv[
+  backgroundcolor=lightgray,
+  linecolor=primarypurple,
+  linewidth=2pt,
+  leftline=true, rightline=false, topline=false, bottomline=false,
+  innerleftmargin=10pt,
+  innerrightmargin=10pt,
+  innertopmargin=8pt,
+  innerbottommargin=8pt,
+]{infobox}
+
+% ------------------------------------------------------------------
+% Emplacement de capture d'écran :
+%   \capture{nom}{légende}{label}
+% "nom" avec ou sans extension. L'image est cherchée dans captures/,
+% capture/, images/ puis à la racine, en .png .PNG .jpg .jpeg .JPG .JPEG.
+% Si elle est introuvable, un cadre gris indique le fichier attendu.
+% ------------------------------------------------------------------
+\makeatletter
+\newcommand{\cap@tryfile}[1]{%
+  \ifx\cap@found\@empty\IfFileExists{#1}{\def\cap@found{#1}}{}\fi}
+\newcommand{\cap@trydir}[1]{%
+  \cap@tryfile{#1\cap@base}%
+  \cap@tryfile{#1\cap@base.png}\cap@tryfile{#1\cap@base.PNG}%
+  \cap@tryfile{#1\cap@base.jpg}\cap@tryfile{#1\cap@base.jpeg}%
+  \cap@tryfile{#1\cap@base.JPG}\cap@tryfile{#1\cap@base.JPEG}}
+\newcommand{\capture}[3]{%
+  \def\cap@base{#1}\def\cap@found{}%
+  \cap@trydir{captures/}\cap@trydir{capture/}%
+  \cap@trydir{images/}\cap@trydir{}%
+  \begin{figure}[H]
+    \centering
+    \ifx\cap@found\@empty
+      \fbox{\parbox[c][4.5cm][c]{0.85\linewidth}{\centering\color{gray}
+        \textbf{Capture à insérer}\\[4pt]\texttt{captures/\detokenize{#1}}}}%
+    \else
+      \includegraphics[width=0.9\linewidth,height=0.45\textheight,keepaspectratio]{\cap@found}%
+    \fi
+    \caption{#2}
+    \label{#3}
+  \end{figure}%
+}
+\makeatother
+
+\sloppy
+\begin{document}
+
+
+\begin{titlepage}
+\thispagestyle{fancy}
+    \fancyhf{}
+    \renewcommand{\headrulewidth}{0pt}
+    \fancyfoot[C]{%
+    \includegraphics[width=4cm]{fds.jpg} \hspace{1.5cm}
+    \includegraphics[width=2cm]{um.png}
+}
+
+\centering
+ \vspace*{1.5cm}
+
+    \begin{center}
+        {\Huge\textbf{TP 3 : Observabilité logicielle}}\\[0.5cm]
+        {\Large HAI913I · Évolution et restructuration des logiciels}
+    \end{center}
+
+ \vspace{5cm}
+
+ {\Large Master Génie Logiciel}\\[0.5cm]
+ {\Large Université de Montpellier}\\[0.5cm]
+ {\Large 6 Décembre 2026}\\[1.5cm]
+
+ {\Large\textbf{Sami CHBICHEB \& Aly HACHEM REDA }}
+
+ \vfill
+Année universitaire 2026--2027 \par
+\vspace{0.8cm}
+Dépôt Git : \url{https://github.com/laprise221/hai913i-tp3}\par
+Vidéo de démonstration : \emph{}\par
+
+\end{titlepage}
+\tableofcontents
+\clearpage
+\bigskip
+
+Les identifiants (TraceId, SpanId) et les durées cités ici sont \textbf{réels}. Ils viennent des fichiers de \texttt{preuves/\allowbreak{}}, que l'on peut relire ou rejouer avec le README.
+
+\clearpage
+\section{Objectifs et périmètre}
+Le sujet pose trois questions d'exploitation. Toute la télémétrie ajoutée part de l'une d'elles ; rien n'est émis « au cas où ».
+
+{\small
+\begin{xltabular}{\linewidth}{|>{\hsize=0.32\hsize\raggedright\arraybackslash}X|>{\hsize=0.82\hsize\raggedright\arraybackslash}X|>{\hsize=1.35\hsize\raggedright\arraybackslash}X|>{\hsize=1.50\hsize\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{entete}\textbf{} & \textbf{Question} & \textbf{À quoi notre télémétrie répond} & \textbf{À quoi elle ne répond pas} \\
+\hline
+\endhead
+\textbf{Q1} & Le rapport d'exploitation est lent : où passe le temps ? & La répartition exacte, span par span, du clic jusqu'au SQL. Le span \texttt{parc.\allowbreak{}consolidation\_\allowbreak{}indice} porte la durée \textbf{configurée}, ce qui sépare un temps voulu d'un temps subi. & Le temps passé \textbf{dans} la consolidation (c'est une attente, pas un calcul observable). Les percentiles sur des milliers de requêtes : pas de métrique dans la partie obligatoire (voir D3). \\ \hline
+\textbf{Q2} & Une location a échoué : à quelle étape, à cause de quoi ? & L'étape (\texttt{location.\allowbreak{}echec.\allowbreak{}etape}), la cause (\texttt{location.\allowbreak{}echec.\allowbreak{}cause}), le service responsable, le motif côté parc (\texttt{parc.\allowbreak{}refus.\allowbreak{}motif}), tout sous un même TraceId, du navigateur au parc. & La distinction « station hors service » / « parc injoignable » par \textbf{un seul} attribut : les deux donnent \texttt{ParcIndisponible}. Elle se fait par la forme de la trace (présence ou absence d'un span du parc), voir § 9.2. \\ \hline
+\textbf{Q3} & Combien de locations ouvertes, depuis quelles stations, pour quels montants ? & Le nombre d'ouvertures par station (\texttt{location.\allowbreak{}ouverte}), les montants et durées par station de départ (\texttt{location.\allowbreak{}cloturee}), agrégés par \texttt{scripts/\allowbreak{}agreger-\allowbreak{}journaux.\allowbreak{}mjs}. & Qui a loué : ni l'adresse ni même le domaine ne sont émis. Les montants des locations \textbf{non clôturées} (le montant n'existe qu'à la clôture). Toute question sur une période antérieure au démarrage (les journaux sont recréés à chaque démarrage). \\ \hline
+\end{xltabular}
+}
+Le périmètre comprend : les journaux structurés (A2), la minimisation (A3), la chaîne Collector + Jaeger, l'agent sur les deux services, les spans manuels, le navigateur, la propagation et la corrélation (B), puis les scénarios, les diagnostics et la validation (C). Les quatre bonus (D1 à D4) sont dans une copie séparée, \texttt{bonus/\allowbreak{}} (§ 12).
+
+\clearpage
+\section{Architecture du système fourni}
+\begin{figure}[H]\centering
+\includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{images/architecture.pdf}
+\caption{Les trois processus, leurs couches, et le chemin d'une requête de location.}
+\end{figure}
+Trois processus coopèrent. Le \textbf{frontal} Angular (port 4200) ne parle qu'au service des \textbf{locations} (8080). Celui-ci gère l'abonnement, le registre et la facturation, et appelle le service du \textbf{parc} (8081) pour retirer ou déposer un vélo. Chaque service Spring Boot a trois couches : \texttt{api} (contrôleur REST et traduction des erreurs en statuts HTTP), \texttt{service} (le métier), \texttt{depot} (Spring Data JPA sur une base H2 en mémoire, propre au service).
+
+Une location parcourt donc : clic → \texttt{ParcStore.\allowbreak{}louer} → \texttt{POST~/\allowbreak{}locations} → \texttt{LocationsController} → \texttt{ServiceLocations.\allowbreak{}ouvrir} → \texttt{Abonnes.\allowbreak{}verifier} (local) → \texttt{ClientParcHttp.\allowbreak{}retirer} → \texttt{POST~/\allowbreak{}stations/\allowbreak{}\{code\}/\allowbreak{}retrait} → \texttt{ServiceParc.\allowbreak{}retirer} → JPA/JDBC → H2 du parc. Au retour, l'enregistrement se fait dans H2 côté locations.
+
+Les erreurs du parc deviennent des statuts HTTP (404 station inconnue, 409 aucun vélo, 503 hors service). Le client du parc les retraduit en exceptions (\texttt{StationInconnue}, \texttt{MouvementRefuse}, \texttt{ParcIndisponible}). Ce point compte pour Q2 : deux causes différentes peuvent arriver au navigateur avec le même statut.
+
+\clearpage
+\section{Objectifs d'observation : la grille Où / Quoi / Comment (A1)}
+{\footnotesize
+\begin{xltabular}{\linewidth}{|>{\hsize=0.16\hsize\raggedright\arraybackslash}X|>{\hsize=0.54\hsize\raggedright\arraybackslash}X|>{\hsize=1.29\hsize\raggedright\arraybackslash}X|>{\hsize=1.47\hsize\raggedright\arraybackslash}X|>{\hsize=1.08\hsize\raggedright\arraybackslash}X|>{\hsize=1.46\hsize\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{entete}\textbf{\#} & \textbf{Objectif} & \textbf{Où (et pourquoi là)} & \textbf{Quoi} & \textbf{Comment} & \textbf{Risque et traitement} \\
+\hline
+\endhead
+1 & Q1 & \texttt{ServiceParc.\allowbreak{}consolider} (service du parc). Seul endroit qui sait qu'une étape de consolidation existe ; elle ne fait aucune entrée-sortie, donc l'agent n'en voit rien. & span \texttt{parc.\allowbreak{}consolidation\_\allowbreak{}indice} ; attributs \texttt{parc.\allowbreak{}station.\allowbreak{}code}, \texttt{parc.\allowbreak{}velos.\allowbreak{}rattaches}, \texttt{parc.\allowbreak{}consolidation.\allowbreak{}duree\_\allowbreak{}configuree\_\allowbreak{}ms}, \texttt{parc.\allowbreak{}indice\_\allowbreak{}rotation} & span par \textbf{annotation} \texttt{@WithSpan} & Aucune donnée personnelle ; cardinalité bornée (6 stations). Pas de journal : la durée est dans le span, un journal la redirait. \\ \hline
+2 & Q1 & Conteneur web, client HTTP, Spring Data, Hibernate, JDBC (les deux services) & spans \texttt{GET~/\allowbreak{}…}, \texttt{LocationJpa.\allowbreak{}*}, \texttt{SELECT~…} & \textbf{déjà fourni par l'agent (ne pas réémettre)} & L'agent pose \texttt{client.\allowbreak{}address}, \texttt{network.\allowbreak{}peer.\allowbreak{}address}, \texttt{user\_\allowbreak{}agent.\allowbreak{}original} : sans utilité pour Q1–Q3. Ils sont retirés au Collector dans le bonus D2. \texttt{db.\allowbreak{}statement} est paramétré (pas de valeurs). \\ \hline
+3 & Q1, Q2 & \texttt{ParcStore} (frontal). Le geste de l'utilisateur est la seule frontière qu'il perçoit. & spans \texttt{action.\allowbreak{}rafraichir}, \texttt{action.\allowbreak{}louer}, \texttt{action.\allowbreak{}rendre}, \texttt{action.\allowbreak{}voir\_\allowbreak{}rapport} ; enfants \texttt{GET}/\texttt{POST} de l'instrumentation \texttt{fetch} & span explicite (API OTel web) & Le corps de la requête (adresse, mot de passe) n'est \textbf{jamais} mis en attribut ; seulement \texttt{location.\allowbreak{}station\_\allowbreak{}depart} et \texttt{location.\allowbreak{}reference}. \\ \hline
+4 & Q2 & \texttt{ServiceLocations.\allowbreak{}ouvrir} / \texttt{restituer}. L'opération du métier y est composée de plusieurs étapes ; ni le contrôleur (trop haut) ni le client HTTP (trop bas) ne savent laquelle a échoué. & spans \texttt{location.\allowbreak{}ouverture}, \texttt{location.\allowbreak{}restitution} ; attributs \texttt{location.\allowbreak{}station\_\allowbreak{}depart}, \texttt{location.\allowbreak{}reference}, \texttt{location.\allowbreak{}velo}, \texttt{location.\allowbreak{}echec.\allowbreak{}etape}, \texttt{location.\allowbreak{}echec.\allowbreak{}cause} ; événements \texttt{abonne.\allowbreak{}verifie}, \texttt{velo.\allowbreak{}retire}, \texttt{velo.\allowbreak{}depose} ; statut ERROR et exception enregistrée & span \textbf{explicite} & Le message d'\texttt{AbonneRefuse} ne reprend pas le secret (contrôle fonctionnel n° 20). L'exception n'est enregistrée que par son type et son message. \\ \hline
+5 & Q2 & \texttt{ServiceLocations.\allowbreak{}echec} & \texttt{location.\allowbreak{}ouverture\_\allowbreak{}echouee}, \texttt{location.\allowbreak{}restitution\_\allowbreak{}echouee} avec étape, cause, station & journal : \textbf{WARN} pour un refus (le service reste sain) ; \textbf{ERROR} avec l'exception en dernier argument pour \texttt{ParcIndisponible} (le service ne peut plus servir) & Pas de pile d'appels pour un refus : ce serait du bruit et un risque de fuite. \\ \hline
+6 & Q2 & \texttt{ServiceParc.\allowbreak{}retirer} / \texttt{deposer} (méthode \texttt{refus}). Seul le parc connaît le motif ; le statut HTTP le perd (409 recouvre trois motifs de dépôt). & \texttt{parc.\allowbreak{}retrait.\allowbreak{}refuse}, \texttt{parc.\allowbreak{}depot.\allowbreak{}refuse} ; \texttt{parc.\allowbreak{}station.\allowbreak{}code}, \texttt{parc.\allowbreak{}refus.\allowbreak{}motif} (6 valeurs) & journal WARN & Motif choisi dans une liste fermée, jamais le message libre. \\ \hline
+7 & Q2 & \texttt{ParcStore.\allowbreak{}appeler} / échec du geste & statut ERROR sur le span du geste, \texttt{geste.\allowbreak{}echec.\allowbreak{}categorie} ; journal \texttt{ui.\allowbreak{}geste\_\allowbreak{}refuse} (WARN) ou \texttt{ui.\allowbreak{}geste\_\allowbreak{}en\_\allowbreak{}echec} (ERROR) avec \texttt{trace\_\allowbreak{}id} & span + journal navigateur & Le navigateur ne journalise ni la requête ni la réponse brute. \\ \hline
+8 & Q2 & \texttt{GestionErreurs} (api des deux services) & statut HTTP, \texttt{error.\allowbreak{}type} & \textbf{déjà fourni par l'agent (ne pas réémettre)} : aucun journal dans les contrôleurs & — \\ \hline
+9 & Q3 & \texttt{ServiceLocations.\allowbreak{}ouvrir}, une fois l'enregistrement fait (et seulement alors) & \texttt{location.\allowbreak{}ouverte} \{\texttt{location.\allowbreak{}reference}, \texttt{location.\allowbreak{}station\_\allowbreak{}depart}, \texttt{location.\allowbreak{}velo}\} & journal \textbf{INFO}, structuré & La référence est à forte cardinalité : acceptable dans un journal et un attribut de span (une valeur par location, c'est le but) ; \textbf{refusée} dans une métrique (D3). L'abonné n'apparaît pas, pas même son domaine. \\ \hline
+10 & Q3 & \texttt{ServiceLocations.\allowbreak{}restituer} & \texttt{location.\allowbreak{}cloturee} \{référence, stations de départ et d'arrivée, \texttt{location.\allowbreak{}duree\_\allowbreak{}minutes} (entier), \texttt{location.\allowbreak{}montant\_\allowbreak{}eur} (nombre)\} & journal \textbf{INFO}, champs typés & Montant typé en nombre pour être sommé. \\ \hline
+11 & — & \texttt{Abonnes.\allowbreak{}verifier}, \texttt{LocationsController} & \textbf{rien} : ni courriel, ni mot de passe, ni corps de requête, ni objet \texttt{Location} entier & décision de ne pas émettre & \texttt{Location.\allowbreak{}toString()} contient le domaine de l'abonné : aucun objet n'est journalisé en entier. \\ \hline
+\end{xltabular}
+}
+\clearpage
+\section{Réponses étape par étape (A0 à C3)}
+\subsection{A0 — Prise en main}
+\textbf{Stratégie.} Les trois archives (\texttt{starter}, \texttt{resources}, \texttt{examples}) ont été fusionnées dans \texttt{source/\allowbreak{}}, comme le prévoit le README fourni. Les services ont été construits et lancés sans rien modifier, puis les 21 contrôles et les 7 scénarios ont été joués.
+
+\textbf{Résultat.} \texttt{OK~:~le~socle~fonctionnel~est~conforme~(21~contrôles)} (\texttt{preuves/\allowbreak{}a0/\allowbreak{}verifier-\allowbreak{}fonctionnel.\allowbreak{}txt}). Les deux services n'écrivent \textbf{qu'une ligne} en tout (\texttt{preuves/\allowbreak{}a0/\allowbreak{}*-\allowbreak{}sortie.\allowbreak{}txt}), et le scénario le plus long est le rapport d'exploitation (≈ 510 ms). C'est l'état de départ décrit au § 4.1 du sujet : une application qui marche et ne dit rien.
+
+\subsection{A1 — Grille Où / Quoi / Comment}
+Voir le § 3. Elle a été écrite \textbf{avant} toute instrumentation et le code s'y conforme : chaque point ajouté au code renvoie à une de ses lignes (§ 6).
+
+\subsection{A2 — Journalisation structurée}
+\textbf{Décisions.}
+
+\begin{itemize}
+\item 
+\textbf{Façade SLF4J} (implémentation Logback fournie par Spring Boot), avec l'API fluente de SLF4J 2. Le message est une \textbf{constante} (le nom de l'événement) et les données sont des paires clé/valeur :
+\end{itemize}
+\begin{Verbatim}[fontsize=\scriptsize,frame=leftline,framerule=1.2pt,rulecolor=\color{accent},breaklines,framesep=6pt]
+log.atInfo()
+   .setMessage("location.ouverte")
+   .addKeyValue(REFERENCE.getKey(), location.reference())
+   .addKeyValue(STATION_DEPART.getKey(), codeStation)
+   .addKeyValue(VELO.getKey(), location.identifiantVelo())
+   .log();
+\end{Verbatim}
+\begin{itemize}
+\item 
+\textbf{Deux sorties.} La console reste lisible (\texttt{\%msg~\%kvp~\{trace\_\allowbreak{}id=\allowbreak{}…~span\_\allowbreak{}id=\allowbreak{}…\}}). Le fichier \texttt{journaux/\allowbreak{}\textless{}service\textgreater{}.\allowbreak{}log} est en \textbf{JSON ECS}, grâce au format structuré natif de Spring Boot (\texttt{logging.\allowbreak{}structured.\allowbreak{}format.\allowbreak{}file=\allowbreak{}ecs}). Les clés à points y deviennent des objets imbriqués et les nombres restent des nombres :
+\end{itemize}
+\begin{Verbatim}[fontsize=\scriptsize,frame=leftline,framerule=1.2pt,rulecolor=\color{accent},breaklines,framesep=6pt]
+{"message":"location.cloturee","trace_id":"…","span_id":"…",
+ "location":{"reference":"L-0001","station_depart":"ST-COMEDIE","station_arrivee":"ST-ARCEAUX",
+             "duree_minutes":1,"montant_eur":1.05}}
+\end{Verbatim}
+\begin{itemize}
+\item 
+\textbf{Niveaux.} INFO pour un jalon du métier (une ouverture, une clôture). WARN pour un \textbf{refus} : le traitement s'arrête pour cette demande, mais le service est sain. ERROR pour une \textbf{panne} qui empêche de servir (\texttt{ParcIndisponible}), avec l'exception en \textbf{dernier argument} (\texttt{setCause}) et aucun marqueur \texttt{\{\}} dans le message.
+\item 
+\textbf{Pas de doublon avec l'agent} : aucune ligne dans les contrôleurs, aucun journal d'accès HTTP, et les journaliseurs des cadriciels restent au niveau par défaut. \texttt{spring.\allowbreak{}main.\allowbreak{}log-\allowbreak{}startup-\allowbreak{}info=\allowbreak{}false} retire les lignes de démarrage, sans intérêt pour Q1–Q3.
+\item 
+\textbf{Frontal} : \texttt{JournalNavigateur} écrit une ligne JSON par événement dans la console (\texttt{ui.\allowbreak{}location\_\allowbreak{}confirmee} INFO, \texttt{ui.\allowbreak{}geste\_\allowbreak{}refuse} WARN, \texttt{ui.\allowbreak{}geste\_\allowbreak{}en\_\allowbreak{}echec} ERROR).
+\end{itemize}
+\textbf{Validation.} Le scénario nominal produit \textbf{une seule} ligne \texttt{location.\allowbreak{}ouverte} par location (vérifié par un test du frontal pour \texttt{ui.\allowbreak{}location\_\allowbreak{}confirmee}, et par \texttt{grep} côté dorsal). Les échecs produisent un WARN ou un ERROR selon le cas. Les 21 contrôles passent toujours (\texttt{preuves/\allowbreak{}validation/\allowbreak{}verifier-\allowbreak{}fonctionnel-\allowbreak{}instrumente.\allowbreak{}txt}).
+
+\textbf{Difficultés.} Un premier jet construisait le nom de l'événement de refus par concaténation (\texttt{"parc.\allowbreak{}"~+~operation~+~".\allowbreak{}refuse"}). Il a été remplacé par deux constantes, pour que le message reste une constante qu'on peut chercher.
+
+\subsection{A3 — Minimiser et protéger}
+\textbf{Ce qui sort, exactement.} Côté journaux : des noms d'événements, des codes de station, des références de location et de vélo, une étape, une cause (nom simple d'exception), un motif, une durée, un montant. Côté spans : la même chose, plus ce que l'agent pose (voir § 7).
+
+\textbf{Vérifications.}
+
+\begin{itemize}
+\item 
+L'objet \texttt{Location} n'est jamais journalisé en entier : son \texttt{toString()} contient \texttt{domaineAbonne}.
+\item 
+L'exception \texttt{AbonneRefuse} est enregistrée par son type et son message, qui ne contient pas le secret (contrôle n° 20, et test \texttt{aucun\_\allowbreak{}span\_\allowbreak{}ne\_\allowbreak{}contient\_\allowbreak{}l\_\allowbreak{}adresse\_\allowbreak{}complete\_\allowbreak{}ni\_\allowbreak{}le\_\allowbreak{}mot\_\allowbreak{}de\_\allowbreak{}passe}).
+\item 
+\textbf{Cardinalité.} La référence de location (\texttt{L-\allowbreak{}0001}…) est unique par location. Dans un \textbf{journal} et dans un \textbf{attribut de span}, elle est utile : c'est ce qui permet de retrouver \emph{une} location, et chaque événement en porte une seule. Dans une \textbf{métrique}, elle créerait une série par location et détruirait l'agrégation : elle en est exclue (D3).
+\item 
+\textbf{Sentinelle.} Elle a été lancée sur les 10 fichiers de \texttt{preuves/\allowbreak{}journaux/\allowbreak{}} (journaux JSON, consoles et journaux du navigateur, y compris ceux du scénario « propagation cassée ») et sur les 3 services de Jaeger :
+\end{itemize}
+\begin{Verbatim}[fontsize=\scriptsize,frame=leftline,framerule=1.2pt,rulecolor=\color{accent},breaklines,framesep=6pt]
+=== 2. spans stockés par Jaeger ===
+  service « parc »            secret=0  fragment=0  champ=0  adresse=0  domaine_seul=0
+  service « locations »       secret=0  fragment=0  champ=0  adresse=0  domaine_seul=0
+  service « velos-frontend »  secret=0  fragment=0  champ=0  adresse=0  domaine_seul=0
+OK : 13 source(s) inspectée(s).
+\end{Verbatim}
+\textbf{Donnée choisie de ne pas émettre : le domaine de l'abonné.} Le sujet l'autorise, mais aucune des trois questions n'en a besoin, d'où \texttt{domaine\_\allowbreak{}seul=\allowbreak{}0} partout. Les autres données écartées sont au § 7.
+
+\subsection{B1 — La chaîne et l'instrumentation automatique}
+\textbf{Chaîne.} \texttt{observabilite/\allowbreak{}docker-\allowbreak{}compose.\allowbreak{}yml} contient deux services aux versions \textbf{épinglées}, \texttt{otel/\allowbreak{}opentelemetry-\allowbreak{}collector:0.\allowbreak{}162.\allowbreak{}0} et \texttt{jaegertracing/\allowbreak{}jaeger:2.\allowbreak{}22.\allowbreak{}0}. Le Collector reçoit en OTLP gRPC (4317, les agents) et HTTP (4318, le navigateur, avec CORS limité à \texttt{http:/\allowbreak{}/\allowbreak{}localhost:4200}), met en lots et exporte vers Jaeger. Les ports OTLP de Jaeger ne sont \textbf{pas} publiés sur l'hôte : rien ne peut lui écrire sans passer par le Collector.
+
+\textbf{Agent.} L'agent 2.32.0 (téléchargé par \texttt{resources/\allowbreak{}telecharger-\allowbreak{}agent.\allowbreak{}mjs}, jamais versionné) est attaché par \texttt{scripts/\allowbreak{}demarrer.\allowbreak{}mjs~-\allowbreak{}-\allowbreak{}agent}, avec \texttt{-\allowbreak{}javaagent} avant \texttt{-\allowbreak{}jar}. Sa configuration passe par l'environnement : \texttt{OTEL\_\allowbreak{}SERVICE\_\allowbreak{}NAME=\allowbreak{}parc} ou \texttt{locations}, \texttt{service.\allowbreak{}namespace=\allowbreak{}velos}, export OTLP gRPC, métriques et journaux OTLP désactivés (le Collector n'a qu'une pipeline de traces).
+
+\textbf{Inventaire (agent seul, avant toute ligne de code).} La restitution produit une trace de \textbf{33 spans} (\texttt{d1017f44ebc8175e39f9dc024a8f5403}, \texttt{preuves/\allowbreak{}b1/\allowbreak{}}), émis par cinq tracers :
+
+{\small
+\begin{xltabular}{\linewidth}{|>{\hsize=1.23\hsize\raggedright\arraybackslash}X|>{\hsize=1.12\hsize\raggedright\arraybackslash}X|>{\hsize=0.66\hsize\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{entete}\textbf{Tracer (bibliothèque)} & \textbf{Spans produits} & \textbf{Genre} \\
+\hline
+\endhead
+\texttt{io.\allowbreak{}opentelemetry.\allowbreak{}tomcat-\allowbreak{}10.\allowbreak{}0} (conteneur web) & \texttt{POST~/\allowbreak{}locations/\allowbreak{}\{reference\}/\allowbreak{}restitution}, \texttt{POST~/\allowbreak{}stations/\allowbreak{}\{code\}/\allowbreak{}depot} & SERVER \\ \hline
+\texttt{io.\allowbreak{}opentelemetry.\allowbreak{}java-\allowbreak{}http-\allowbreak{}client} (client HTTP sortant de \texttt{ClientParcHttp}) & \texttt{POST} & CLIENT \\ \hline
+\texttt{io.\allowbreak{}opentelemetry.\allowbreak{}spring-\allowbreak{}data-\allowbreak{}1.\allowbreak{}8} (dépôts Spring Data) & \texttt{LocationJpa.\allowbreak{}findById}, \texttt{VeloJpa.\allowbreak{}countByCodeStation}… & INTERNAL \\ \hline
+\texttt{io.\allowbreak{}opentelemetry.\allowbreak{}hibernate-\allowbreak{}6.\allowbreak{}0} (ORM) & \texttt{Session.\allowbreak{}find~…}, \texttt{Session.\allowbreak{}merge~…}, \texttt{Transaction.\allowbreak{}commit} & INTERNAL \\ \hline
+\texttt{io.\allowbreak{}opentelemetry.\allowbreak{}jdbc} (pilote JDBC) & \texttt{SELECT~parc.\allowbreak{}velo}, \texttt{UPDATE~locations.\allowbreak{}location}… & CLIENT \\ \hline
+\end{xltabular}
+}
+\textbf{Ce que l'agent seul permet, et ce qu'il ne permet pas.}
+
+\begin{itemize}
+\item 
+\textbf{Q1} : il dit \textbf{où}, mais pas \textbf{quoi}. Dans la trace du rapport, le span \texttt{GET~/\allowbreak{}stations/\allowbreak{}\{code\}/\allowbreak{}indice-\allowbreak{}rotation} du parc dure 510,4 ms, et ses enfants SQL font moins de 7 ms. Il reste un trou d'environ 500 ms que rien ne nomme.
+\item 
+\textbf{Q2} : il donne le statut HTTP et le service qui l'a rendu. Un 503 met en ERROR les spans serveur des deux services et le span client. Un 409 ne met en erreur que le span client (un 4xx n'est pas une erreur du serveur). Un 401 ne laisse qu'un span, sans erreur. Il ne dit ni l'étape, ni le motif, ni la différence entre « hors service » et « aucun vélo » au-delà du code.
+\item 
+\textbf{Q3} : il ne dit rien. Le mot « location » n'existe pas pour lui ; la station est dans le corps de la requête et le montant n'existe qu'au retour.
+\end{itemize}
+L'inventaire montre aussi le coût du \textbf{chauffage} : sur les premiers appels, \texttt{LocationJpa.\allowbreak{}count} dure 436 ms, puis environ 1 ms. Un diagnostic ne se fait donc jamais sur une seule mesure (scénario 10).
+
+\subsection{B2 — Instrumenter à la main, et le moins possible}
+Quatre spans dorsaux, un par geste dans le frontal, et rien d'autre. Leur justification détaillée est au § 6. Les deux formes sont employées :
+
+\begin{itemize}
+\item 
+\textbf{span explicite} (\texttt{location.\allowbreak{}ouverture}, \texttt{location.\allowbreak{}restitution}), parce qu'il porte des attributs du métier connus au fil de l'opération, et l'étape en cours si elle échoue :
+\end{itemize}
+\begin{Verbatim}[fontsize=\scriptsize,frame=leftline,framerule=1.2pt,rulecolor=\color{accent},breaklines,framesep=6pt]
+Span span = tracer().spanBuilder("location.ouverture").startSpan();
+try (Scope portee = span.makeCurrent()) {      // le catch est DANS la portée :
+    span.setAttribute(STATION_DEPART, codeStation);
+    String etape = ETAPE_ABONNE;               // la ligne d'erreur garde ainsi
+    try { … etape = ETAPE_RETRAIT; …           // son trace_id et son span_id
+    } catch (RuntimeException faute) {
+        throw echec(span, "location.ouverture_echouee", etape, codeStation, faute);
+    }
+} finally { span.end(); }
+\end{Verbatim}
+\begin{itemize}
+\item 
+\textbf{annotation} (\texttt{@WithSpan("parc.\allowbreak{}consolidation\_\allowbreak{}indice")}), parce qu'il suffit de faire apparaître l'étape. Elle porte en plus \texttt{@SpanAttribute} pour le code de station. Comme c'est l'agent qui réécrit le bytecode, et non un proxy Spring, l'annotation fonctionne même sur une méthode non publique appelée depuis sa propre classe.
+\end{itemize}
+Les noms suivent l'opération du métier (\texttt{location.\allowbreak{}ouverture}), jamais la méthode Java (\texttt{ouvrir}) ni la route. Le tracer manuel est lu à chaque usage (\texttt{GlobalOpenTelemetry.\allowbreak{}getTracer(.\allowbreak{}.\allowbreak{}.\allowbreak{})}) : sans agent, c'est un no-op, et les tests fournis, qui appellent le constructeur d'origine, compilent et passent sans changement.
+
+\textbf{Résultat.} \texttt{location.\allowbreak{}ouverture} se rattache au span serveur \texttt{POST~/\allowbreak{}locations}, et son appel au parc en devient l'enfant. En échec, il passe en ERROR avec \texttt{location.\allowbreak{}echec.\allowbreak{}etape=\allowbreak{}retrait\_\allowbreak{}parc} (§ 9.2). Cinq tests (\texttt{ServiceLocationsTelemetrieTest}, avec un SDK en mémoire) le vérifient sans agent ni réseau.
+
+\subsection{B3 — Propager le contexte d'un bout à l'autre}
+\textbf{Navigateur.} Toute la configuration du SDK OpenTelemetry web, \textbf{expérimental} selon la documentation officielle, tient dans un seul fichier : \texttt{frontend/\allowbreak{}src/\allowbreak{}app/\allowbreak{}core/\allowbreak{}observabilite/\allowbreak{}telemetrie.\allowbreak{}ts}. Il installe un \texttt{WebTracerProvider} (service \texttt{velos-\allowbreak{}frontend}) et un \texttt{BatchSpanProcessor} vers \texttt{http:/\allowbreak{}/\allowbreak{}localhost:4318/\allowbreak{}v1/\allowbreak{}traces}. Il pose aussi la \texttt{FetchInstrumentation} (le \texttt{HttpClient} d'Angular utilise \texttt{fetch} grâce à \texttt{withFetch()}), qui :
+
+\begin{itemize}
+\item 
+injecte \texttt{traceparent} \textbf{seulement} vers l'URL du service des locations (\texttt{propagateTraceHeaderCorsUrls}) ;
+\item 
+ignore l'URL du Collector, pour que l'export ne se trace pas lui-même.
+\end{itemize}
+Le reste du frontal n'importe que \texttt{@opentelemetry/\allowbreak{}api}. Les versions sont épinglées exactement (\texttt{-\allowbreak{}-\allowbreak{}save-\allowbreak{}exact}), car leurs interfaces changent d'une version à l'autre.
+
+Trois réglages ont été nécessaires pour obtenir \textbf{une} trace au lieu de deux :
+
+\begin{enumerate}
+\item 
+\textbf{CORS côté locations} : \texttt{ConfigurationCors} autorise les en-têtes \texttt{traceparent} et \texttt{tracestate}. Sans cela, le contrôle préalable refuse la requête ou retire l'en-tête.
+\item 
+\textbf{CORS côté Collector} : \texttt{allowed\_\allowbreak{}origins:~[http:/\allowbreak{}/\allowbreak{}localhost:4200]}.
+\item 
+\textbf{Contexte après \texttt{await}} : le gestionnaire de contexte par pile du navigateur perd le contexte du geste après le premier \texttt{await}. Chaque appel HTTP est donc relancé \textbf{dans} le contexte du geste (\texttt{g.\allowbreak{}dans(()~=\allowbreak{}\textgreater{}~firstValueFrom(.\allowbreak{}.\allowbreak{}.\allowbreak{}))}).
+\end{enumerate}
+\textbf{Résultat.} Le geste « louer à ST-COMEDIE » donne la trace \texttt{40cd99c677e10279fba2dca60b66af3b} : \textbf{59 spans, 3 services}, de \texttt{action.\allowbreak{}louer} jusqu'à \texttt{SELECT~parc.\allowbreak{}station} et \texttt{UPDATE~parc.\allowbreak{}velo} (figure 4, \texttt{preuves/\allowbreak{}traces/\allowbreak{}b3-\allowbreak{}trace-\allowbreak{}clic-\allowbreak{}louer.\allowbreak{}txt}). \texttt{scripts/\allowbreak{}prouver.\allowbreak{}mjs~propagation} liste les arcs qui \textbf{franchissent} une frontière de processus :
+
+\begin{Verbatim}[fontsize=\scriptsize,frame=leftline,framerule=1.2pt,rulecolor=\color{accent},breaklines,framesep=6pt]
+racine : « action.louer » (velos-frontend, INTERNAL, span 830f8615bf345b35, ParentSpanId vide)
+  velos-frontend/« POST » [CLIENT] span 70626324879b5a4a
+    -> locations/« POST /locations » [SERVER] span 9e209614c435fad4  ParentSpanId=70626324879b5a4a
+  locations/« POST » [CLIENT] span 1966de30f1e4189a
+    -> parc/« POST /stations/{code}/retrait » [SERVER] span 35060179dc4ca410  ParentSpanId=1966de30f1e4189a
+  (+ 3 arcs pour les GET de rafraîchissement)
+5 arc(s) inter-processus ; 0 span(s) dont le parent manque a la trace.
+\end{Verbatim}
+\textbf{Le parent du premier span du service dorsal} (\texttt{POST~/\allowbreak{}locations}, SERVER, \texttt{9e209614c435fad4}) est le span \textbf{client} \texttt{POST} du navigateur, \texttt{70626324879b5a4a}. Le navigateur l'a transmis dans \texttt{traceparent:~00-\allowbreak{}40cd99c6…-\allowbreak{}70626324879b5a4a-\allowbreak{}01}, et l'instrumentation Tomcat l'a extrait. La frontière suivante est franchie de la même façon, par le client HTTP Java (\texttt{1966de30…}) vers le span serveur du parc (\texttt{35060179…}).
+
+\textbf{Contre-épreuve} (\texttt{?propagation=\allowbreak{}cassee}, \texttt{preuves/\allowbreak{}traces/\allowbreak{}b3-\allowbreak{}contre-\allowbreak{}epreuve-\allowbreak{}propagation-\allowbreak{}cassee.\allowbreak{}txt}). Sans en-tête, la trace du navigateur \texttt{d28a9b65…} n'a plus que \textbf{4 spans, 1 service}. Le dorsal ouvre une \textbf{trace racine} \texttt{c9e9a6f3…} (\texttt{POST~/\allowbreak{}locations}, ParentSpanId vide), 3,2 ms après le \texttt{POST} du navigateur. C'est exactement la panne silencieuse « deux traces au lieu d'une » : la location s'ouvre quand même.
+
+\subsection{B4 — Corréler un journal et une trace}
+\textbf{Dorsal.} L'agent dépose \texttt{trace\_\allowbreak{}id} et \texttt{span\_\allowbreak{}id} dans le MDC ; il suffit de les imprimer, ce que fait nativement le format ECS de Spring Boot. Sur le même geste, \texttt{scripts/\allowbreak{}prouver.\allowbreak{}mjs~correlation} donne :
+
+\begin{Verbatim}[fontsize=\scriptsize,frame=leftline,framerule=1.2pt,rulecolor=\color{accent},breaklines,framesep=6pt]
+JOURNAL  preuves/journaux/passe-B/locations.log
+  {"log":{"level":"INFO",…},"message":"location.ouverte",
+   "trace_id":"40cd99c677e10279fba2dca60b66af3b","span_id":"3023fc9d5152c402",
+   "location":{"reference":"L-0001","station_depart":"ST-COMEDIE","velo":"V-0006"}}
+TRACE  40cd99c677e10279fba2dca60b66af3b (59 spans, services : locations, parc, velos-frontend)
+  span « location.ouverture »  service=locations  tracer=hai913i.tp3.locations
+  TraceId=40cd99c677e10279fba2dca60b66af3b  SpanId=3023fc9d5152c402  ParentSpanId=9e209614c435fad4
+  statut=UNSET  duree=144.6 ms  evenements=[abonne.verifie, velo.retire]
+meme TraceId : OUI   meme SpanId : OUI
+\end{Verbatim}
+L'outil fourni \texttt{examples/\allowbreak{}relier-\allowbreak{}journal-\allowbreak{}trace.\allowbreak{}mjs~-\allowbreak{}-\allowbreak{}trace~40cd99c6…} retrouve cette ligne à partir du seul identifiant (\texttt{preuves/\allowbreak{}traces/\allowbreak{}b4-\allowbreak{}relier-\allowbreak{}journal-\allowbreak{}trace-\allowbreak{}clic-\allowbreak{}louer.\allowbreak{}txt}). Il ne trouve rien dans \texttt{parc.\allowbreak{}log}, et c'est voulu : un retrait réussi n'y est pas journalisé, l'agent en dit déjà assez.
+
+\textbf{Navigateur.} \texttt{JournalNavigateur} reçoit l'identifiant \textbf{tenu depuis le début du geste} (\texttt{g.\allowbreak{}traceId}, \texttt{g.\allowbreak{}spanId}). Il ne le lit donc pas dans un contexte peut-être déjà dépilé :
+
+\begin{Verbatim}[fontsize=\scriptsize,frame=leftline,framerule=1.2pt,rulecolor=\color{accent},breaklines,framesep=6pt]
+{"niveau":"INFO","service":"velos-frontend","message":"ui.location_confirmee","location.reference":"L-0001",
+ "trace_id":"40cd99c677e10279fba2dca60b66af3b","span_id":"830f8615bf345b35"}
+\end{Verbatim}
+Ce TraceId est celui de la trace de bout en bout, et le SpanId est celui du span \texttt{action.\allowbreak{}louer} (vérifié : \texttt{preuves/\allowbreak{}traces/\allowbreak{}b4-\allowbreak{}correlation-\allowbreak{}navigateur.\allowbreak{}txt}). L'interface affiche aussi le TraceId du dernier geste, ce qui permet à un utilisateur de le transmettre.
+
+\textbf{Ce que la corrélation apporte.} Les journaux seuls disent \textbf{ce qui s'est passé}, mais trois services écrivent dans trois fichiers, entrelacés avec les requêtes voisines. La trace seule dit \textbf{où et combien de temps}, mais pas le motif métier. Avec l'identifiant commun, on passe en une commande de la ligne ERROR au span exact qui l'a émise, à son parent dans l'autre processus, à la ligne WARN du parc dans la même requête, et au geste de l'utilisateur. Sans lui, il faudrait apparier les lignes par horodatage, ce qui devient impossible dès que deux requêtes se chevauchent.
+
+\subsection{C1 — Des scénarios qui ont un but}
+Les 7 scénarios fournis ont été joués avec la chaîne complète (\texttt{preuves/\allowbreak{}scenarios/\allowbreak{}01-\allowbreak{}07-\allowbreak{}fournis.\allowbreak{}txt}), et les 21 contrôles passent avec l'instrumentation (\texttt{preuves/\allowbreak{}validation/\allowbreak{}}). Quatre scénarios ont été \textbf{ajoutés}. Chacun a un but écrit et un script, et imprime ses TraceId :
+
+{\footnotesize
+\begin{xltabular}{\linewidth}{|>{\hsize=0.19\hsize\raggedright\arraybackslash}X|>{\hsize=1.10\hsize\raggedright\arraybackslash}X|>{\hsize=1.71\hsize\raggedright\arraybackslash}X|>{\hsize=1.36\hsize\raggedright\arraybackslash}X|>{\hsize=0.64\hsize\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{entete}\textbf{\#} & \textbf{Scénario} & \textbf{But d'observation (signal attendu)} & \textbf{Rejouer} & \textbf{Sortie} \\
+\hline
+\endhead
+8 & parcours \textbf{dans un vrai navigateur} (Chromium piloté par le protocole DevTools, sans dépendance) : six gestes & B3/B4 : une trace par geste, 3 services, la ligne du navigateur et son TraceId. Variante 8 bis \texttt{-\allowbreak{}-\allowbreak{}propagation-\allowbreak{}cassee} : la contre-épreuve. & \texttt{npm~run~scenario:navigateur} & \texttt{08-\allowbreak{}navigateur.\allowbreak{}txt}, \texttt{08b-\allowbreak{}…} \\ \hline
+9 & location à une \textbf{station inconnue} (\texttt{ST-\allowbreak{}AILLEURS}) & Q2, le 4ᵉ échec non joué par les scénarios fournis (404). Span du parc en 404, \texttt{location.\allowbreak{}ouverture} ERROR avec \texttt{cause=\allowbreak{}StationInconnue}, WARN \texttt{station\_\allowbreak{}inconnue} côté parc, même \texttt{trace\_\allowbreak{}id}. & \texttt{npm~run~scenarios:ajoutes~-\allowbreak{}-\allowbreak{}~station-\allowbreak{}inconnue} & \texttt{09-\allowbreak{}station-\allowbreak{}inconnue.\allowbreak{}txt} \\ \hline
+10 & \textbf{rapport ×5} (et variante avec \texttt{-\allowbreak{}Dparc.\allowbreak{}consolidation-\allowbreak{}ms=\allowbreak{}1200}) & Q1 sur plusieurs échantillons : la consolidation est stable, et elle suit le réglage. & \texttt{npm~run~scenarios:ajoutes~-\allowbreak{}-\allowbreak{}~rapport-\allowbreak{}repete} & \texttt{10-\allowbreak{}…}, \texttt{10b-\allowbreak{}…} \\ \hline
+11 & location avec le \textbf{parc arrêté} & Q2 : la vraie indisponibilité. Aucun span du parc, span client en ERROR avec \texttt{ConnectException}, ligne ERROR avec la pile. À distinguer du 503 « hors service ». & arrêter le parc, puis \texttt{npm~run~scenarios:ajoutes~-\allowbreak{}-\allowbreak{}~parc-\allowbreak{}arrete} & \texttt{11-\allowbreak{}parc-\allowbreak{}arrete.\allowbreak{}txt} \\ \hline
+\end{xltabular}
+}
+\subsection{C2 — Diagnostiquer avec des preuves}
+Voir le § 9 (lenteur, échec, puis Q3).
+
+\subsection{C3 — Valider}
+{\small
+\begin{xltabular}{\linewidth}{|>{\hsize=0.75\hsize\raggedright\arraybackslash}X|>{\hsize=1.60\hsize\raggedright\arraybackslash}X|>{\hsize=0.65\hsize\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{entete}\textbf{Vérification} & \textbf{Résultat} & \textbf{Preuve} \\
+\hline
+\endhead
+21 contrôles fonctionnels, instrumentation comprise & OK (21) & \texttt{preuves/\allowbreak{}validation/\allowbreak{}verifier-\allowbreak{}fonctionnel-\allowbreak{}instrumente.\allowbreak{}txt} \\ \hline
+Tests du parc & 9/9 (fournis) & \texttt{mvn~-\allowbreak{}f~parc/\allowbreak{}pom.\allowbreak{}xml~package} \\ \hline
+Tests des locations & 20/20 : 15 fournis + 5 ajoutés (\texttt{ServiceLocationsTelemetrieTest}, SDK OTel en mémoire) & idem \\ \hline
+Tests du frontal & 17/17 : 15 fournis + 2 ajoutés (\texttt{parc-\allowbreak{}store-\allowbreak{}observabilite.\allowbreak{}spec.\allowbreak{}ts} : la ligne WARN porte le TraceId du geste ; la confirmation est émise une fois, sans le secret ni l'adresse, alors que la requête, elle, les contient) & \texttt{npm~test~-\allowbreak{}-\allowbreak{}~-\allowbreak{}-\allowbreak{}watch=\allowbreak{}false} \\ \hline
+Sentinelle, journaux \textbf{et} Jaeger & OK, 13 sources & \texttt{preuves/\allowbreak{}validation/\allowbreak{}sentinelle.\allowbreak{}txt} \\ \hline
+Copie fraîche reconstruite avec les \textbf{seules} commandes du README & agent téléchargé, 9 + 20 + 17 tests, chaîne démarrée, 21 contrôles, scénarios, sentinelle OK & \texttt{preuves/\allowbreak{}validation/\allowbreak{}copie-\allowbreak{}fraiche.\allowbreak{}txt} \\ \hline
+\end{xltabular}
+}
+\textbf{Ce que nous avons délibérément choisi de ne pas collecter} : voir le § 7.
+
+\clearpage
+\section{Diagrammes}
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\linewidth,height=0.8\textheight,keepaspectratio]{images/architecture.pdf}
+\caption{Architecture des trois processus (rappel de la figure 1) : couches et protocoles. \texttt{traceparent} voyage avec les deux appels HTTP.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{images/sequence-louer.pdf}
+\caption{Séquence du geste « louer à ST-COMEDIE » (trace \texttt{40cd99c6…}), avec ce que chaque processus émet : spans, en-tête de propagation, journaux, export par lots.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{images/arbre-trace.pdf}
+\caption{Arbre de causalité de la trace réelle \texttt{40cd99c6…}, sur le chemin \texttt{POST} (29 des 59 spans). Les flèches rouges sont les deux frontières de processus franchies grâce à \texttt{traceparent}. Les identifiants sont ceux de Jaeger. Figure produite par \texttt{rapport/\allowbreak{}diagrammes/\allowbreak{}arbre\_\allowbreak{}trace.\allowbreak{}py} à partir de l'export JSON.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{images/chaine-telemetrie.pdf}
+\caption{Chaîne de la télémétrie : trois émetteurs, un Collector (récepteur, lot, exportateurs), Jaeger ; les journaux restent dans des fichiers et sont reliés aux traces par leurs identifiants.}
+\end{figure}
+\clearpage
+\section{Décisions d'instrumentation}
+{\small
+\begin{xltabular}{\linewidth}{|>{\hsize=0.75\hsize\raggedright\arraybackslash}X|>{\hsize=1.11\hsize\raggedright\arraybackslash}X|>{\hsize=1.14\hsize\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{entete}\textbf{Point ajouté} & \textbf{Pourquoi lui, pourquoi là} & \textbf{Pourquoi l'agent ne pouvait pas le produire} \\
+\hline
+\endhead
+span \texttt{location.\allowbreak{}ouverture} (+ 2 événements) & L'opération du métier : abonné, puis retrait, puis enregistrement. C'est le seul niveau qui connaît l'\textbf{étape} en cours. & L'agent voit un \texttt{POST~/\allowbreak{}locations} et ses appels sortants, mais rien qui dise qu'un abonné a été vérifié ni à quelle étape la demande a échoué. \\ \hline
+span \texttt{location.\allowbreak{}restitution} (+ \texttt{velo.\allowbreak{}depose}) & Symétrique : recherche, contrôle d'état, dépôt, enregistrement ; porte la durée et le montant. & Le montant est calculé en mémoire (\texttt{Tarif}), sans entrée-sortie. \\ \hline
+span \texttt{parc.\allowbreak{}consolidation\_\allowbreak{}indice} & Le trou de 500 ms vu en B1. Une annotation suffit, car aucun attribut ne se découvre en cours de route. & Une attente (\texttt{Thread.\allowbreak{}sleep}) n'est ni une requête, ni une requête SQL. \\ \hline
+attribut \texttt{parc.\allowbreak{}consolidation.\allowbreak{}duree\_\allowbreak{}configuree\_\allowbreak{}ms} & Distingue une lenteur \textbf{voulue} (configurée) d'une lenteur \textbf{subie}. & C'est une valeur de configuration de l'application. \\ \hline
+spans \texttt{action.\allowbreak{}*} (frontal) & Un span par \textbf{geste} : un geste déclenche plusieurs requêtes (louer = \texttt{POST} + 2 \texttt{GET}), et c'est le temps du geste que l'utilisateur perçoit. & La \texttt{FetchInstrumentation} crée un span par requête, sans parent commun : trois traces pour un seul clic. \\ \hline
+événements \texttt{abonne.\allowbreak{}verifie}, \texttt{velo.\allowbreak{}retire}, \texttt{velo.\allowbreak{}depose} & Des jalons ponctuels, sans durée propre qui vaille un span. & Aucune entrée-sortie (vérification en mémoire), ou déjà couverts par le span HTTP. \\ \hline
+statut ERROR + \texttt{location.\allowbreak{}echec.\allowbreak{}etape} / \texttt{.\allowbreak{}cause} & Q2 en une lecture de span. & L'agent ne met en ERROR qu'à partir du statut HTTP, sans étape. \\ \hline
+\end{xltabular}
+}
+\textbf{Écartés volontairement :} un span par méthode publique (voir D1), des spans sur les dépôts (l'agent les fournit déjà), des spans sur \texttt{Abonnes.\allowbreak{}verifier} (un événement suffit), et tout journal dans les contrôleurs.
+
+\clearpage
+\section{Minimisation et sécurité}
+{\small
+\begin{xltabular}{\linewidth}{|>{\hsize=0.99\hsize\raggedright\arraybackslash}X|>{\hsize=0.79\hsize\raggedright\arraybackslash}X|>{\hsize=1.23\hsize\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{entete}\textbf{Donnée} & \textbf{Émise ?} & \textbf{Pourquoi} \\
+\hline
+\endhead
+mot de passe, même tronqué & \textbf{non}, nulle part & Secret ; il ne sert à aucune question. Vérifié par la sentinelle, par un test Java (spans) et par un test du frontal (journaux). \\ \hline
+adresse électronique complète & \textbf{non} & Donnée personnelle, interdite. \\ \hline
+domaine de l'adresse & \textbf{non} (décision) & Autorisé, mais aucune question ne le demande (\texttt{domaine\_\allowbreak{}seul=\allowbreak{}0}). \\ \hline
+en-tête d'autorisation, jeton & n'existe pas ici ; ni en-têtes ni corps de requête ne sont capturés & Configuration par défaut de l'agent conservée (pas de \texttt{capture-\allowbreak{}http-\allowbreak{}headers}). \\ \hline
+objet \texttt{Location} entier & \textbf{non} & Son \texttt{toString()} contient le domaine de l'abonné. \\ \hline
+pile d'appels d'un refus & \textbf{non} & Bruit ; seul \texttt{ParcIndisponible} (une panne) garde sa pile, en ERROR. \\ \hline
+valeurs SQL & \textbf{non} & \texttt{db.\allowbreak{}statement} est paramétré (\texttt{?}). \\ \hline
+\texttt{client.\allowbreak{}address}, \texttt{network.\allowbreak{}peer.\allowbreak{}*}, \texttt{user\_\allowbreak{}agent.\allowbreak{}original} & \textbf{oui, par l'agent} (partie obligatoire) ; retirés au Collector dans le bonus D2 & Adresse IP et empreinte du navigateur : des données personnelles face à un vrai navigateur, et aucune question ne les demande. \\ \hline
+\texttt{db.\allowbreak{}user}, \texttt{db.\allowbreak{}connection\_\allowbreak{}string} (posés par l'agent) & oui & Ici \texttt{jdbc:h2:mem}, sans secret. En production, ce serait à retirer au Collector, comme en D2. \\ \hline
+référence de location, vélo, station & oui (journal et span) & Nécessaires à Q2 et Q3 ; bornées (stations) ou utiles justement parce qu'uniques (référence). \textbf{Jamais} en dimension de métrique. \\ \hline
+\end{xltabular}
+}
+La sentinelle passe, mais \textbf{elle n'est pas un oracle} : elle cherche un secret connu. C'est pourquoi la règle « aucun objet entier, aucun corps de requête » est appliquée par construction, et testée.
+
+\clearpage
+\section{Preuves}
+{\small
+\begin{xltabular}{\linewidth}{|>{\hsize=1.14\hsize\raggedright\arraybackslash}X|>{\hsize=0.86\hsize\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{entete}\textbf{Preuve} & \textbf{Fichier (\texttt{preuves/\allowbreak{}…})} \\
+\hline
+\endhead
+A0 : sortie vide, 21 contrôles & \texttt{a0/\allowbreak{}} \\ \hline
+B1 : trace de 33 spans de l'agent seul, inventaire & \texttt{b1/\allowbreak{}traces-\allowbreak{}agent-\allowbreak{}seul.\allowbreak{}txt}, \texttt{b1/\allowbreak{}trace-\allowbreak{}restitution-\allowbreak{}agent-\allowbreak{}seul.\allowbreak{}json} \\ \hline
+journaux JSON réels (vérification, parcours complet) & \texttt{journaux/\allowbreak{}passe-\allowbreak{}A-\allowbreak{}verification/\allowbreak{}}, \texttt{journaux/\allowbreak{}passe-\allowbreak{}B/\allowbreak{}} \\ \hline
+B3 : arbres des six gestes, propagation, contre-épreuve, capture Jaeger, capture de l'interface & \texttt{traces/\allowbreak{}b3-\allowbreak{}*}, \texttt{traces/\allowbreak{}jaeger-\allowbreak{}clic-\allowbreak{}louer.\allowbreak{}png}, \texttt{traces/\allowbreak{}interface-\allowbreak{}apres-\allowbreak{}parcours.\allowbreak{}png} \\ \hline
+B4 : ligne ↔ span (dorsal, parc, navigateur) & \texttt{traces/\allowbreak{}b4-\allowbreak{}*} \\ \hline
+C1 : sorties des 11 scénarios & \texttt{scenarios/\allowbreak{}} \\ \hline
+C2 : traces, échantillons, lignes de journal par trace, agrégation Q3 & \texttt{diagnostics/\allowbreak{}} \\ \hline
+C3 : contrôles, sentinelle, copie fraîche & \texttt{validation/\allowbreak{}} \\ \hline
+D : bonus & \texttt{bonus/\allowbreak{}} \\ \hline
+\end{xltabular}
+}
+\begin{figure}[H]\centering
+\includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{images/jaeger-clic-louer.png}
+\caption{Jaeger, trace \texttt{40cd99c6…} : trois services, du geste au SQL.}
+\end{figure}
+\clearpage
+\section{Diagnostics (C2)}
+\subsection{La lenteur (Q1) — « le rapport d'exploitation est lent »}
+\textbf{Trace étudiée.} Le geste « rapport de L-0001 » depuis le navigateur donne la trace \texttt{e538aef60ce69ef9e439957ea0abf2a3}, 20 spans sur 3 services (\texttt{preuves/\allowbreak{}diagnostics/\allowbreak{}q1-\allowbreak{}trace-\allowbreak{}clic-\allowbreak{}rapport.\allowbreak{}txt}) :
+
+\begin{Verbatim}[fontsize=\scriptsize,frame=leftline,framerule=1.2pt,rulecolor=\color{accent},breaklines,framesep=6pt]
+action.voir_rapport                             580.6 ms  100 %  velos-frontend
+  GET                                           580.2 ms  100 %  velos-frontend
+    GET /locations/{reference}/rapport          574.1 ms   99 %  locations
+      LocationJpa.findById                        3.0 ms    1 %  locations
+      GET                                       531.5 ms   92 %  locations
+        GET /stations/{code}/indice-rotation    529.5 ms   91 %  parc
+          StationJpa.findById                     1.2 ms    0 %  parc
+          VeloJpa.findByCodeStationOrderById      3.3 ms    1 %  parc
+          parc.consolidation_indice             517.5 ms   89 %  parc
+      LocationJpa.countByCodeDepart              31.7 ms    5 %  locations
+\end{Verbatim}
+\textbf{Répartition.} Sur 580,6 ms :
+
+{\small
+\begin{xltabular}{\linewidth}{|>{\hsize=1.86\hsize\raggedright\arraybackslash}X|>{\hsize=0.61\hsize\raggedright\arraybackslash}X|>{\hsize=0.52\hsize\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{entete}\textbf{Poste} & \textbf{Durée} & \textbf{Part} \\
+\hline
+\endhead
+\texttt{parc.\allowbreak{}consolidation\_\allowbreak{}indice} & 517,5 ms & \textbf{89 \%} \\ \hline
+SQL du parc (\texttt{StationJpa.\allowbreak{}findById}, \texttt{VeloJpa.\allowbreak{}findBy…}) & 4,5 ms & 0,8 \% \\ \hline
+reste du traitement du parc (Tomcat, sérialisation) & 7,5 ms & 1,3 \% \\ \hline
+SQL des locations (\texttt{findById} 3,0 ms, \texttt{countByCodeDepart} 31,7 ms) & 34,7 ms & 6,0 \% \\ \hline
+réseau, navigateur et rendu & ≈ 22 ms & ≈ 4 \% \\ \hline
+\end{xltabular}
+}
+\textbf{Conclusion.} Le temps passe dans le \textbf{service du parc}, couche \textbf{service} (\texttt{ServiceParc.\allowbreak{}consolider}), à l'étape de consolidation de l'indice. Ce n'est ni la base de données (moins de 5 ms de SQL dans le parc), ni le réseau, ni le service des locations.
+
+\textbf{Raisonnement et contre-épreuves.}
+
+\begin{enumerate}
+\item 
+\textbf{Plusieurs échantillons} (scénario 10). Cinq rapports successifs durent 511, 510, 509, 510 et 509 ms (\texttt{q1-\allowbreak{}echantillons-\allowbreak{}500ms.\allowbreak{}txt}). Le phénomène est stable et ne vient pas d'un premier appel.
+\item 
+\textbf{Le temps suit le réglage.} Avec le parc relancé à \texttt{-\allowbreak{}Dparc.\allowbreak{}consolidation-\allowbreak{}ms=\allowbreak{}1200}, les cinq rapports durent 1249, 1211, 1209, 1211 et 1209 ms. Sur \texttt{a90b0ff43112eb0f72c92fb06e6663d9}, \texttt{parc.\allowbreak{}consolidation\_\allowbreak{}indice} dure 1200,2 ms (99 \%) et porte \texttt{parc.\allowbreak{}consolidation.\allowbreak{}duree\_\allowbreak{}configuree\_\allowbreak{}ms=\allowbreak{}1200} (\texttt{q1-\allowbreak{}trace-\allowbreak{}consolidation-\allowbreak{}1200ms.\allowbreak{}txt}). La cause est donc la durée \textbf{configurée} de la consolidation, et non une charge.
+\item 
+Les 31,7 ms de \texttt{LocationJpa.\allowbreak{}countByCodeDepart} sont du \textbf{chauffage} : 130 ms au premier appel en B1, environ 1 ms ensuite. C'est un effet de premier appel, pas la cause.
+\end{enumerate}
+\textbf{Ce que l'agent a appris, et ce qu'il ne pouvait pas apprendre.} L'agent a localisé le problème : un span serveur du parc de 510 ms dont les enfants SQL font moins de 7 ms, donc ce n'est pas la base. Mais il ne pouvait pas \textbf{nommer} les 500 ms manquants, car une attente en mémoire n'est ni une requête HTTP, ni une requête SQL. Seul le span manuel \texttt{parc.\allowbreak{}consolidation\_\allowbreak{}indice}, avec sa durée configurée, transforme le « trou » en une opération identifiée.
+
+\begin{figure}[H]\centering
+\includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{images/jaeger-q1-rapport.png}
+\caption{Jaeger, trace \texttt{e538aef6…} : la barre de \texttt{parc.\allowbreak{}consolidation\_\allowbreak{}indice} occupe presque tout le geste.}
+\end{figure}
+\subsection{L'échec (Q2) — « une location vient d'échouer »}
+\textbf{Cas étudié.} Le geste « louer à ST-PEYROU » échoue, et le navigateur affiche \texttt{refus-\allowbreak{}du-\allowbreak{}service~(HTTP~503)}. Trace : \texttt{b5c344dcd1cbc381f5ea4dcaff9f749c}.
+
+\begin{Verbatim}[fontsize=\scriptsize,frame=leftline,framerule=1.2pt,rulecolor=\color{accent},breaklines,framesep=6pt]
+action.louer                          60.8 ms  velos-frontend  ERREUR
+  POST                                60.1 ms  velos-frontend  ERREUR
+    POST /locations                   57.6 ms  locations       ERREUR
+      location.ouverture              50.6 ms  locations       ERREUR
+        POST                          30.8 ms  locations       ERREUR
+          POST /stations/{code}/retrait 27.8 ms parc           ERREUR
+            StationJpa.findById        1.8 ms  parc
+\end{Verbatim}
+\textbf{Les trois lignes de journal portant ce même TraceId} (\texttt{q2-\allowbreak{}lignes-\allowbreak{}journal-\allowbreak{}par-\allowbreak{}trace.\allowbreak{}txt}), dans l'ordre chronologique :
+
+{\footnotesize
+\begin{xltabular}{\linewidth}{|>{\hsize=0.68\hsize\raggedright\arraybackslash}X|>{\hsize=0.90\hsize\raggedright\arraybackslash}X|>{\hsize=0.54\hsize\raggedright\arraybackslash}X|>{\hsize=0.82\hsize\raggedright\arraybackslash}X|>{\hsize=1.64\hsize\raggedright\arraybackslash}X|>{\hsize=1.43\hsize\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{entete}\textbf{Heure (UTC)} & \textbf{Service} & \textbf{Niveau} & \textbf{Événement} & \textbf{Champs} & \textbf{span\_id} \\
+\hline
+\endhead
+22:10:37.318 & parc & WARN & \texttt{parc.\allowbreak{}retrait.\allowbreak{}refuse} & \texttt{station.\allowbreak{}code=\allowbreak{}ST-\allowbreak{}PEYROU}, \texttt{refus.\allowbreak{}motif=\allowbreak{}station\_\allowbreak{}hors\_\allowbreak{}service} & \texttt{45839603c3be0959} \\ \hline
+22:10:37.353 & locations & ERROR & \texttt{location.\allowbreak{}ouverture\_\allowbreak{}echouee} & \texttt{echec.\allowbreak{}etape=\allowbreak{}retrait\_\allowbreak{}parc}, \texttt{echec.\allowbreak{}cause=\allowbreak{}ParcIndisponible}, \texttt{station=\allowbreak{}ST-\allowbreak{}PEYROU} ; \texttt{error.\allowbreak{}message} « station hors service : ST-PEYROU », pile de 52 lignes & \texttt{38d02ad72554e6b0} \\ \hline
+22:10:37.364 & navigateur & WARN & \texttt{ui.\allowbreak{}geste\_\allowbreak{}refuse} & \texttt{geste.\allowbreak{}echec.\allowbreak{}categorie=\allowbreak{}refus-\allowbreak{}du-\allowbreak{}service}, \texttt{http.\allowbreak{}response.\allowbreak{}status\_\allowbreak{}code=\allowbreak{}503} & \texttt{89cf39ce9ea2678e} \\ \hline
+\end{xltabular}
+}
+\textbf{Ligne et span en erreur, même identifiant} (\texttt{q2-\allowbreak{}correlation-\allowbreak{}ligne-\allowbreak{}span-\allowbreak{}ST-\allowbreak{}PEYROU.\allowbreak{}txt}) :
+
+\begin{itemize}
+\item 
+la ligne ERROR de \texttt{locations} a pour \texttt{span\_\allowbreak{}id} \texttt{38d02ad72554e6b0}. C'est le span \texttt{location.\allowbreak{}ouverture} : statut ERROR, \texttt{location.\allowbreak{}echec.\allowbreak{}etape=\allowbreak{}retrait\_\allowbreak{}parc}, \texttt{location.\allowbreak{}echec.\allowbreak{}cause=\allowbreak{}ParcIndisponible}, événements \texttt{abonne.\allowbreak{}verifie} puis \texttt{exception}. Même TraceId : OUI ; même SpanId : OUI ;
+\item 
+la ligne WARN du parc a pour \texttt{span\_\allowbreak{}id} \texttt{45839603c3be0959}. C'est le span serveur \texttt{POST~/\allowbreak{}stations/\allowbreak{}\{code\}/\allowbreak{}retrait} du parc : ERROR, \texttt{http.\allowbreak{}response.\allowbreak{}status\_\allowbreak{}code=\allowbreak{}503}. Même TraceId : OUI ; même SpanId : OUI.
+\end{itemize}
+\textbf{Conclusion : à quelle étape, et pourquoi.}
+
+\begin{itemize}
+\item 
+\textbf{Étape} : le \textbf{retrait au parc} (\texttt{retrait\_\allowbreak{}parc}). L'étape précédente a réussi : l'événement \texttt{abonne.\allowbreak{}verifie} est présent, donc l'abonné n'est pas en cause.
+\item 
+\textbf{Service responsable} : le \textbf{parc}. Il a refusé parce que la station ST-PEYROU est \textbf{hors service} (\texttt{parc.\allowbreak{}refus.\allowbreak{}motif=\allowbreak{}station\_\allowbreak{}hors\_\allowbreak{}service}). Son seul accès à la base est \texttt{StationJpa.\allowbreak{}findById} : il s'est arrêté après avoir lu l'état de la station, sans chercher de vélo.
+\item 
+\textbf{Ce qui vient du service des locations} : rien de fautif. Il a \textbf{traduit} le 503 du parc en \texttt{ParcIndisponible}, l'a journalisé en ERROR et a répondu 503 au navigateur. Ses propres étapes (abonné vérifié) se sont bien passées.
+\end{itemize}
+\textbf{Pourquoi la comparaison compte.} Vus du navigateur, plusieurs échecs se ressemblent. Les preuves les séparent :
+
+{\footnotesize
+\begin{xltabular}{\linewidth}{|>{\hsize=0.94\hsize\raggedright\arraybackslash}X|>{\hsize=0.83\hsize\raggedright\arraybackslash}X|>{\hsize=0.99\hsize\raggedright\arraybackslash}X|>{\hsize=0.75\hsize\raggedright\arraybackslash}X|>{\hsize=1.74\hsize\raggedright\arraybackslash}X|>{\hsize=0.75\hsize\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{entete}\textbf{Cas (TraceId)} & \textbf{Navigateur} & \textbf{Span du parc} & \textbf{Span client de locations} & \textbf{Cause / motif} & \textbf{Niveau côté locations} \\
+\hline
+\endhead
+hors service (\texttt{b5c344dc…}) & 503 & \textbf{présent}, ERROR 503 & ERROR \texttt{error.\allowbreak{}type=\allowbreak{}503} & \texttt{ParcIndisponible} / \texttt{station\_\allowbreak{}hors\_\allowbreak{}service} & ERROR \\ \hline
+\textbf{parc arrêté}, scénario 11 (\texttt{a219b0ae…}) & 503 & \textbf{absent} & ERROR \texttt{error.\allowbreak{}type=\allowbreak{}java.\allowbreak{}net.\allowbreak{}ConnectException} & \texttt{ParcIndisponible}, message « service du parc injoignable », pile de 81 lignes & ERROR \\ \hline
+aucun vélo (\texttt{729f4f69…}) & 409 & présent, \textbf{non} en erreur (un 4xx n'est pas une faute du serveur) & ERROR 409 & \texttt{MouvementRefuse} / \texttt{aucun\_\allowbreak{}velo\_\allowbreak{}disponible} & WARN \\ \hline
+station inconnue, scénario 9 (\texttt{4b523ed2…}) & 404 & présent, 404 & ERROR & \texttt{StationInconnue} / \texttt{station\_\allowbreak{}inconnue} & WARN \\ \hline
+abonné refusé (scénario 5) & 401 & absent (le parc n'est pas appelé) & — & \texttt{AbonneRefuse}, étape \texttt{verification\_\allowbreak{}abonne} & WARN \\ \hline
+\end{xltabular}
+}
+Les deux premières lignes ont le même statut et la même cause applicative. Seules la \textbf{forme de la trace} (span du parc présent ou non) et le type d'exception du span client les distinguent. C'est la limite déjà signalée au § 1.
+
+\begin{figure}[H]\centering
+\includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{images/jaeger-q2-ST-PEYROU.png}
+\caption{Jaeger, trace \texttt{b5c344dc…} : l'erreur remonte du parc jusqu'au geste.}
+\end{figure}
+\subsection{Q3 — ce que la télémétrie permet, et ne permet pas}
+\texttt{npm~run~q3} (\texttt{scripts/\allowbreak{}agreger-\allowbreak{}journaux.\allowbreak{}mjs}) agrège les journaux de la passe B (\texttt{preuves/\allowbreak{}diagnostics/\allowbreak{}q3-\allowbreak{}agregation-\allowbreak{}journaux.\allowbreak{}txt}) :
+
+\begin{Verbatim}[fontsize=\scriptsize,frame=leftline,framerule=1.2pt,rulecolor=\color{accent},breaklines,framesep=6pt]
+locations ouvertes : 3
+  ST-COMEDIE     3
+locations cloturees, par station de depart :
+  ST-COMEDIE     3 cloture(s)     3.15 EUR  duree moyenne 1.0 min
+echecs (Q2, compteurs) :
+    3  location.ouverture_echouee  etape=retrait_parc  cause=MouvementRefuse
+    4  location.ouverture_echouee  etape=retrait_parc  cause=ParcIndisponible
+    2  location.ouverture_echouee  etape=retrait_parc  cause=StationInconnue
+    1  location.ouverture_echouee  etape=verification_abonne  cause=AbonneRefuse
+    3  parc.retrait.refuse  station=ST-PEYROU  motif=station_hors_service   (…)
+\end{Verbatim}
+Les 4 \texttt{ParcIndisponible} se décomposent en 3 stations hors service et 1 parc arrêté (scénario 11). Les 2 \texttt{StationInconnue} viennent de ce que le scénario 9 a été joué deux fois dans cette passe. Ces comptes se recoupent ligne à ligne avec les scénarios joués : 3 ouvertures à ST-COMEDIE (scénarios fournis, navigateur, contre-épreuve), 3 clôtures à 1,05 €.
+
+\textbf{La télémétrie permet de répondre :} au nombre d'ouvertures par station, aux montants et durées par station de départ (et d'arrivée), aux taux de refus par motif et par station, et, pour chaque location, à son histoire complète par sa référence.
+
+\textbf{Elle ne permet pas de répondre :} à \textbf{qui} loue (choix de minimisation) ; aux montants des locations encore en cours ; à l'historique au-delà d'une exécution (journaux recréés au démarrage, Jaeger en mémoire) ; aux tendances dans le temps sans relire tous les journaux (c'est l'objet de la métrique D3). Les traces ne servent \textbf{pas} à compter : échantillonnées en production, elles sous-estimeraient Q3. Seuls les journaux d'événements le peuvent.
+
+\clearpage
+\section{Difficultés}
+{\small
+\begin{xltabular}{\linewidth}{|>{\hsize=0.84\hsize\raggedright\arraybackslash}X|>{\hsize=1.03\hsize\raggedright\arraybackslash}X|>{\hsize=1.13\hsize\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{entete}\textbf{Difficulté} & \textbf{Symptôme} & \textbf{Ce qui a été fait} \\
+\hline
+\endhead
+Ligne d'erreur sans \texttt{trace\_\allowbreak{}id} & Dans un \texttt{try~(Scope~…)~\{~\}~catch}, le \texttt{catch} s'exécute \textbf{après} la fermeture de la portée. & Le \texttt{catch} a été déplacé \textbf{dans} la portée (commentaire dans le code). \\ \hline
+Contexte perdu après \texttt{await} dans le navigateur & Les requêtes d'un geste partaient en traces séparées. & \texttt{Geste.\allowbreak{}dans()} relance chaque appel dans le contexte du geste. \\ \hline
+\texttt{traceparent} refusé & Deux traces au lieu d'une, sans erreur visible. & CORS de \texttt{locations} étendu à \texttt{traceparent} et \texttt{tracestate} ; contre-épreuve conservée. \\ \hline
+Derniers spans du navigateur perdus & Une page fermée avant l'envoi du lot (500 ms) faisait disparaître ces spans. & \texttt{forceFlush()} sur \texttt{pagehide}, et attente de 2 s dans le script du scénario. \\ \hline
+Chromium sans tête ne démarrait pas & Ubuntu 24.04 interdit, par AppArmor, le bac à sable de Chromium. & \texttt{-\allowbreak{}-\allowbreak{}no-\allowbreak{}sandbox}, limité à la page locale pilotée. \\ \hline
+Lignes de démarrage de Spring en INFO & Bruit sans rapport avec Q1–Q3. & \texttt{spring.\allowbreak{}main.\allowbreak{}log-\allowbreak{}startup-\allowbreak{}info=\allowbreak{}false}. \\ \hline
+Message de journal construit par concaténation & Contraire à la règle « message constant ». & Remplacé par deux constantes. \\ \hline
+Cause applicative ambiguë & \texttt{ParcIndisponible} couvre « hors service » et « injoignable ». & Le diagnostic les distingue par la trace (§ 9.2). Un attribut plus fin aurait demandé de modifier \texttt{ClientParcHttp}, hors des frontières de la grille. Laissé en amélioration. \\ \hline
+\end{xltabular}
+}
+\section{Utilisation des outils d'intelligence artificielle}
+  \textbf{Outil.} Claude Code (Anthropic), modèle Claude Opus 5.5.
+
+  \textbf{Usage.} Aide à la compréhension du sujet, au diagnostic des
+  erreurs rencontrées (sandbox de Chromium, spans du navigateur perdus à la fermeture de la page) et à la rédaction du README.
+
+  \textbf{Vérification.} Chaque chiffre du rapport renvoie à un fichier de
+  \texttt{preuves/} produit par un script rejouable. Les tests, les contrôles
+  fonctionnels et une reconstruction depuis une copie fraîche ont été exécutés.
+
+  \textbf{Notre responsabilité.} La grille A1, les choix de minimisation, le
+  choix et le nommage des spans et l'interprétation des diagnostics ont été
+  relus et validés par nous. Nous sommes en mesure d'expliquer chaque ligne du
+  rendu.
+
+\clearpage
+\section{Bonus de la partie D}
+Les bonus sont dans \textbf{\texttt{bonus/\allowbreak{}}}, une copie de \texttt{source/\allowbreak{}} (procédure : \texttt{bonus/\allowbreak{}BONUS.\allowbreak{}md}, preuves : \texttt{preuves/\allowbreak{}bonus/\allowbreak{}}). Les conditions du sujet sont remplies au préalable : A2, B3, B4, C2 et la sentinelle sont validés. La copie bonus passe elle aussi les 21 contrôles et la sentinelle (\texttt{preuves/\allowbreak{}bonus/\allowbreak{}verifier-\allowbreak{}fonctionnel-\allowbreak{}bonus.\allowbreak{}txt}, \texttt{sentinelle-\allowbreak{}bonus.\allowbreak{}txt}).
+
+\subsection{D1 — Instrumentation par transformation de source (Spoon 11.5.0)}
+\textbf{Règle explicite.} Toute méthode \textbf{publique, non statique}, d'une classe annotée \texttt{@org.\allowbreak{}springframework.\allowbreak{}stereotype.\allowbreak{}Service} du parc reçoit \texttt{@WithSpan("parc.\allowbreak{}\textless{}méthode\_\allowbreak{}en\_\allowbreak{}snake\_\allowbreak{}case\textgreater{}")}, sauf si elle en porte déjà un. Chacun de ses paramètres \texttt{String} reçoit \texttt{@SpanAttribute("parc.\allowbreak{}\textless{}paramètre\textgreater{}")}.
+
+Pourquoi ces points : la couche service est la frontière où commence une opération du métier. Au-dessus, le contrôleur est déjà couvert par le span Tomcat ; au-dessous, le dépôt l'est par Spring Data et JDBC.
+
+\textbf{Réalisation.} \texttt{spoon-\allowbreak{}instrumenteur/\allowbreak{}} (\texttt{RegleSpanCoucheService}, un \texttt{AbstractProcessor\textless{}CtMethod\textless{}?\textgreater{}\textgreater{}}) construit un modèle \textbf{typé} : il reçoit le classpath du parc, ce qui lui permet de reconnaître \texttt{@Service} par son nom qualifié. Il crée des \texttt{CtAnnotation} avec des références de type et ajoute les imports à l'unité de compilation ; \textbf{aucun texte n'est réécrit}. L'impression « sniper » ne réimprime que les éléments modifiés. \texttt{scripts/\allowbreak{}instrumenter-\allowbreak{}spoon.\allowbreak{}mjs} enchaîne copie, classpath, transformation, construction \textbf{avec les tests} et différentiel.
+
+\textbf{Résultat} (\texttt{preuves/\allowbreak{}bonus/\allowbreak{}d1-\allowbreak{}*}) : 6 méthodes instrumentées et 6 paramètres annotés ; \texttt{parc-\allowbreak{}spoon} se construit, et ses \textbf{9 tests passent} ; il fonctionne à la place du parc (service \texttt{parc-\allowbreak{}spoon} dans Jaeger).
+
+\textbf{Comparaison avec l'instrumentation à la main.}
+
+\begin{itemize}
+\item 
+\textbf{Ce que la transformation attrape et que nous avions laissé de côté.} Le refus de ST-PEYROU apparaît maintenant comme une opération du parc en échec : \texttt{parc.\allowbreak{}retirer}, ERROR, \texttt{parc.\allowbreak{}code=\allowbreak{}ST-\allowbreak{}PEYROU}. La version manuelle ne le disait que par un journal WARN et le span HTTP. On voit aussi l'imbrication \texttt{parc.\allowbreak{}indice\_\allowbreak{}rotation} → \texttt{parc.\allowbreak{}station} → JPA, qui situe la consolidation dans son opération englobante.
+\item 
+\textbf{Ce qu'elle produit et que nous n'aurions pas écrit.}
+\begin{itemize}
+\item 
+Des spans \textbf{redondants} avec l'agent : \texttt{parc.\allowbreak{}stations} double exactement \texttt{GET~/\allowbreak{}stations}.
+\item 
+\texttt{parc.\allowbreak{}station}, qui n'est qu'une recherche par clé.
+\item 
+Des noms d'attributs \textbf{incohérents} avec la grille (\texttt{parc.\allowbreak{}code} au lieu de \texttt{parc.\allowbreak{}station.\allowbreak{}code}) : une règle mécanique ne connaît pas le vocabulaire du métier.
+\item 
+Une erreur sur un \textbf{refus} métier : une \texttt{MouvementImpossible} levée met le span en ERROR, alors que notre politique distingue un refus (WARN) d'une panne (ERROR).
+\item 
+Une mise en forme dégradée : le sniper place l'annotation devant la Javadoc, sur la même ligne. La sémantique n'est pas touchée.
+\end{itemize}
+\item 
+\textbf{Bilan.} La règle est reproductible et couvre tout ce qui est public, mais elle ne sait pas \textbf{ce qui compte}. Elle donne une bonne base pour repérer des oublis, à relire ensuite ; elle ne remplace pas une grille de décisions.
+\end{itemize}
+Limite rencontrée : l'imprimeur sniper de Spoon 11.5.0 échoue sur les \texttt{record} (\texttt{CtRecordImpl~does~not~have~CtRole.\allowbreak{}TYPE}). Seules les unités de compilation touchées par la règle sont donc réimprimées, et aucune n'est un record.
+
+\subsection{D2 — Faire travailler le Collector : minimisation des attributs réseau}
+\textbf{Traitement.} Processeur \texttt{attributes/\allowbreak{}minimisation} (distribution contrib 0.162.0, même version) : \texttt{delete} de \texttt{client.\allowbreak{}address}, \texttt{network.\allowbreak{}peer.\allowbreak{}address}, \texttt{network.\allowbreak{}peer.\allowbreak{}port} et \texttt{user\_\allowbreak{}agent.\allowbreak{}original}. Ces attributs ont été relevés en B1 sur tous les spans serveur et ne servent à aucune des questions.
+
+\textbf{Preuve avant / après sur la même trace.} Le récepteur alimente deux pipelines. \texttt{traces/\allowbreak{}brut} va vers \texttt{sorties/\allowbreak{}avant.\allowbreak{}json} ; \texttt{traces} passe par la minimisation, puis va vers Jaeger et \texttt{sorties/\allowbreak{}apres.\allowbreak{}json}. \texttt{scripts/\allowbreak{}comparer-\allowbreak{}avant-\allowbreak{}apres.\allowbreak{}mjs} apparie les spans par SpanId (\texttt{preuves/\allowbreak{}bonus/\allowbreak{}d2-\allowbreak{}avant-\allowbreak{}apres-\allowbreak{}clic-\allowbreak{}louer.\allowbreak{}txt}, trace \texttt{df1fa1493ab0b12df47fd1079f57a90f}) :
+
+\begin{Verbatim}[fontsize=\scriptsize,frame=leftline,framerule=1.2pt,rulecolor=\color{accent},breaklines,framesep=6pt]
+  locations  GET /stations   span 2da3865801d071ca
+      - client.address = "0:0:0:0:0:0:0:1"
+      - user_agent.original = "Mozilla/5.0 (X11; Linux x86_64) … HeadlessChrome/151.0.0.0 …"
+      - network.peer.port = "56558"
+      - network.peer.address = "0:0:0:0:0:0:0:1"
+  (…)
+  attributs : 342 -> 322 (20 de moins)
+  taille JSON des attributs : 11652 -> 10652 octets (-8.6 %)
+  spans presents des deux cotes : 59/59 (aucun span perdu, arbre intact)
+\end{Verbatim}
+Jaeger ne contient plus aucune de ces clés (\texttt{d2-\allowbreak{}jaeger-\allowbreak{}apres.\allowbreak{}txt}).
+
+\textbf{Ce que l'on gagne.}
+
+\begin{itemize}
+\item 
+Une minimisation \textbf{centrale}, qui couvre aussi le code qu'on ne contrôle pas (l'agent) et ses versions futures.
+\item 
+L'adresse IP et l'empreinte du navigateur ne sont plus stockées.
+\item 
+8,6 \% d'attributs en moins.
+\end{itemize}
+\textbf{Ce que l'on perd.}
+
+\begin{itemize}
+\item 
+On ne peut plus distinguer les clients : un abus venant d'une adresse, un bug propre à un navigateur.
+\item 
+Les données sont retirées \textbf{après} leur sortie du service : elles transitent encore en clair jusqu'au Collector. Le retrait à la source (configuration de l'agent) serait plus strict, mais il est moins centralisé.
+\end{itemize}
+\subsection{\texorpdfstring{D3 — Une métrique : \texttt{velos.locations.ouvertures}}{D3 — Une métrique : velos.locations.ouvertures}}
+\textbf{Question} : quelle part des demandes d'ouverture échoue, pour quelle raison, à quelles stations, au fil du temps ?
+
+\begin{itemize}
+\item 
+Les \textbf{journaux} y répondent en relisant tout.
+\item 
+Les \textbf{traces} échantillonnées n'y répondent plus.
+\item 
+Un \textbf{compteur} y répond pour un coût fixe.
+\end{itemize}
+\textbf{Conception.} C'est un compteur incrémenté une fois par demande, dans \texttt{ServiceLocations.\allowbreak{}ouvrir}.
+
+\textbf{Cardinalité justifiée.}
+
+\begin{itemize}
+\item 
+\texttt{location.\allowbreak{}resultat} : \textbf{6} valeurs fermées (\texttt{ouverte}, \texttt{abonne\_\allowbreak{}refuse}, \texttt{station\_\allowbreak{}inconnue}, \texttt{aucun\_\allowbreak{}velo}, \texttt{parc\_\allowbreak{}indisponible}, \texttt{autre}).
+\item 
+\texttt{location.\allowbreak{}station\_\allowbreak{}depart} : le code n'est retenu \textbf{que si le parc a reconnu la station} (résultats \texttt{ouverte} et \texttt{aucun\_\allowbreak{}velo}). Cela fait au plus \textbf{6} stations ; sinon la valeur est \texttt{non\_\allowbreak{}verifiee}.
+\begin{itemize}
+\item 
+La station vient de la requête du client. Sans cette règle, des codes inventés, ou un mot de passe faux répété avec une station au hasard, créeraient une série par valeur inventée.
+\item 
+Un test le vérifie : 100 demandes sur 50 stations inventées ne produisent que 3 séries (\texttt{ServiceLocationsMetriqueTest}).
+\end{itemize}
+\item 
+\textbf{Total} : au plus 6 × 2 + 4 = \textbf{16 séries} par instance. La référence, le vélo et le domaine sont exclus.
+\item 
+Une remarque honnête : l'identifiant d'instance (\texttt{service.\allowbreak{}instance.\allowbreak{}id}, aléatoire) ajoute un \textbf{renouvellement} de séries à chaque redémarrage. C'est acceptable à ce volume ; sinon, on le retirerait au Collector.
+\item 
+La pipeline \texttt{metrics} du Collector filtre aussi les dizaines de métriques JVM et HTTP de l'agent (\texttt{filter/\allowbreak{}metier}), hors de la question posée.
+\end{itemize}
+\textbf{Résultat sur nos scénarios} (\texttt{d3-\allowbreak{}d4-\allowbreak{}series-\allowbreak{}prometheus.\allowbreak{}txt}). Après la vérification fonctionnelle, les scénarios 1–7, le parcours navigateur et les scénarios 9–10, on obtient 5 séries : \texttt{ouverte|ST-\allowbreak{}COMEDIE}=3, \texttt{aucun\_\allowbreak{}velo|ST-\allowbreak{}GARE}=3, \texttt{parc\_\allowbreak{}indisponible|non\_\allowbreak{}verifiee}=3, \texttt{abonne\_\allowbreak{}refuse|non\_\allowbreak{}verifiee}=2, \texttt{station\_\allowbreak{}inconnue|non\_\allowbreak{}verifiee}=2. \textbf{77 \% des demandes échouent.}
+
+\textbf{Interprétation.} Ce taux n'a rien d'alarmant ici, car nos scénarios sont \textbf{construits} pour échouer : 4 cas d'échec pour 1 nominal. En exploitation, ce même ratio, suivi dans le temps, serait l'alerte. Et \texttt{aucun\_\allowbreak{}velo|ST-\allowbreak{}GARE} dirait directement \textbf{où} réapprovisionner.
+
+\subsection{D4 — Prometheus}
+Le Collector expose la métrique par l'exportateur \texttt{prometheus} (\texttt{:8889}, réseau interne). Le serveur \texttt{prom/\allowbreak{}prometheus:v3.\allowbreak{}8.\allowbreak{}0} du \texttt{docker-\allowbreak{}compose} vient la lire toutes les 5 s (cible \texttt{collector:8889} : \texttt{up}). On interroge la série \texttt{velos\_\allowbreak{}locations\_\allowbreak{}ouvertures\_\allowbreak{}total} :
+
+\begin{figure}[H]\centering
+\includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{images/d4-prometheus-table.png}
+
+\medskip
+\includegraphics[width=0.80\linewidth,height=0.8\textheight,keepaspectratio]{images/d4-prometheus-graphe.png}
+\caption{Prometheus : les séries, puis \texttt{sum~by~(location\_\allowbreak{}resultat)} au fil de quatre passes de scénarios.}
+\end{figure}
+\textbf{Pourquoi un second backend.} Jaeger stocke des \textbf{événements} (des traces individuelles) : il sert à expliquer \textbf{une} requête. Prometheus stocke des \textbf{séries agrégées} : il sert à voir \textbf{une tendance} et à alerter (taux d'échec, \texttt{increase(.\allowbreak{}.\allowbreak{}.\allowbreak{}[5m])}), à coût constant quel que soit le trafic, et sans dépendre de l'échantillonnage des traces.
+
+\textbf{Ce que cela change à la topologie de B1.}
+
+\begin{itemize}
+\item 
+Le Collector reste l'unique point d'entrée, mais il a maintenant \textbf{deux pipelines} de sortie (traces vers Jaeger, métriques vers Prometheus).
+\item 
+Le modèle d'export change : \textbf{pull} (Prometheus vient lire) au lieu de \textbf{push}.
+\item 
+Les agents exportent aussi des métriques (\texttt{OTEL\_\allowbreak{}METRICS\_\allowbreak{}EXPORTER=\allowbreak{}otlp}).
+\item 
+Aucun service ne parle à Prometheus directement.
+\end{itemize}
+\section{Améliorations possibles et conclusion}
+\textbf{Améliorations.}
+
+\begin{itemize}
+\item 
+Distinguer « hors service » et « injoignable » par un attribut : une cause plus fine dans \texttt{ClientParcHttp} (\texttt{parc.\allowbreak{}indisponibilite=\allowbreak{}refus|connexion}).
+\item 
+Retirer \texttt{db.\allowbreak{}user} et \texttt{db.\allowbreak{}connection\_\allowbreak{}string} au Collector, comme en D2.
+\item 
+Faire partir les journaux du navigateur vers le Collector (signal \emph{logs} OTLP) plutôt que vers la console.
+\item 
+Échantillonner en queue (\emph{tail sampling}) au Collector : garder toutes les traces en erreur ou lentes, et une fraction des autres.
+\item 
+Persister Jaeger (stockage Badger) pour les diagnostics a posteriori.
+\end{itemize}
+\textbf{Conclusion.} Partir des questions plutôt que de l'instrumentation a gardé le rendu petit : quatre spans dorsaux, un span par geste, six événements de journal. Pourtant, chaque question reçoit une réponse \textbf{prouvée}.
+
+\begin{itemize}
+\item 
+Q1 : 89 \% du rapport passe dans \texttt{parc.\allowbreak{}consolidation\_\allowbreak{}indice}, et ce temps suit le réglage.
+\item 
+Q2 : l'échec de ST-PEYROU est attribué au parc, à l'étape du retrait, motif « hors service », par une ligne de journal et un span qui partagent TraceId et SpanId.
+\item 
+Q3 : le décompte vient des événements du métier.
+\end{itemize}
+L'agent fait l'essentiel du travail technique ; ce qu'il ne pouvait pas deviner, c'est le vocabulaire du métier, et c'est là que se sont concentrés les ajouts.
+
+\clearpage
+\section{Installation et test (README)}
+\textbf{Prérequis.} JDK 17, Maven 3.8, Node.js 22 (avec npm), Docker avec Compose, et un Chrome ou Chromium pour le scénario navigateur (variable \texttt{CHROME} si besoin).
+
+\textbf{1. Récupérer le dépôt.}
+\begin{Verbatim}[fontsize=\scriptsize,frame=leftline,framerule=1.2pt,rulecolor=\color{accent},breaklines,framesep=6pt]
+git clone <URL du depot>
+cd <depot>/source
+\end{Verbatim}
+\textbf{2. Construire et lancer les tests} (9 + 20 + 17 tests).
+\begin{Verbatim}[fontsize=\scriptsize,frame=leftline,framerule=1.2pt,rulecolor=\color{accent},breaklines,framesep=6pt]
+node resources/telecharger-agent.mjs        # agent OpenTelemetry 2.32.0
+mvn -f parc/pom.xml clean package
+mvn -f locations/pom.xml clean package
+cd frontend && npm ci && npm test -- --watch=false && cd ..
+\end{Verbatim}
+\textbf{3. Démarrer}, dans quatre terminaux et dans cet ordre :
+\begin{Verbatim}[fontsize=\scriptsize,frame=leftline,framerule=1.2pt,rulecolor=\color{accent},breaklines,framesep=6pt]
+npm run observabilite      # Collector + Jaeger
+npm run parc               # port 8081
+npm run locations          # port 8080
+npm run frontend           # port 4200
+\end{Verbatim}
+L'interface est sur \url{http://localhost:4200} et Jaeger sur \url{http://localhost:16686}. Les journaux JSON sont écrits dans \texttt{journaux/\allowbreak{}}.
+
+\textbf{4. Tester.}
+\begin{Verbatim}[fontsize=\scriptsize,frame=leftline,framerule=1.2pt,rulecolor=\color{accent},breaklines,framesep=6pt]
+npm run verifier                  # 21 controles fonctionnels
+npm run scenarios                 # scenarios 1 a 7 (fournis)
+npm run scenario:navigateur       # scenario 8 : parcours dans Chromium
+npm run scenarios:ajoutes         # scenarios 9 et 10
+npm run sentinelle                # aucune donnee sensible dans les journaux ni dans Jaeger
+\end{Verbatim}
+Chaque scénario affiche les TraceId produits ; on les retrouve dans Jaeger, ou avec \texttt{node~examples/\allowbreak{}lire-\allowbreak{}trace.\allowbreak{}mjs~-\allowbreak{}-\allowbreak{}trace~\textless{}TraceId\textgreater{}}.
+
+\textbf{5. Arrêter.} Ctrl-C dans chaque terminal, puis \texttt{npm~run~observabilite:arret}.
+
+Les bonus se lancent de la même façon depuis \texttt{bonus/\allowbreak{}} (procédure dans \texttt{bonus/\allowbreak{}BONUS.\allowbreak{}md}).
+
+\clearpage
+\section{Références}
+\begin{enumerate}
+\item 
+B. Rima, \emph{HAI913I — TP 3 : Observabilité logicielle}, et son annexe, Université de Montpellier, 2026–2027.
+\item 
+B. Rima, \emph{HAI913I — CM 04 : Observabilité}, Université de Montpellier, 2026–2027 (démonstration « boutique »).
+\item 
+OpenTelemetry Authors, \emph{OpenTelemetry Specification} et \emph{Semantic Conventions} (HTTP, base de données, exceptions), opentelemetry.io/docs/specs.
+\item 
+OpenTelemetry Authors, \emph{Java agent — configuration} et \emph{Annotations (\texttt{@WithSpan}, \texttt{@SpanAttribute})}, opentelemetry.io/docs/zero-code/java/agent.
+\item 
+OpenTelemetry Authors, \emph{JavaScript — Browser (client-side instrumentation, experimental)}, opentelemetry.io/docs/languages/js.
+\item 
+OpenTelemetry Authors, \emph{Collector — configuration}, \emph{attributes processor}, \emph{filter processor}, \emph{Prometheus exporter}, opentelemetry.io/docs/collector et github.com/open-telemetry/opentelemetry-collector-contrib.
+\item 
+W3C, \emph{Trace Context}, Recommendation, w3.org/TR/trace-context.
+\item 
+Jaeger Authors, \emph{Jaeger v2 documentation}, jaegertracing.io/docs.
+\item 
+Spring Boot Reference Documentation, \emph{Logging — Structured Logging (ECS)}, docs.spring.io/spring-boot.
+\item 
+SLF4J, \emph{Fluent logging API}, slf4j.org/manual.html.
+\item 
+Elastic, \emph{Elastic Common Schema (ECS) Reference}, elastic.co/guide/en/ecs.
+\item 
+Prometheus Authors, \emph{Prometheus documentation — data model, metric and label naming}, prometheus.io/docs.
+\item 
+R. Pawlak, M. Monperrus, N. Petitprez, C. Noguera, L. Seinturier, « Spoon: A Library for Implementing Analyses and Transformations of Java Source Code », \emph{Software: Practice and Experience}, 46(9), 2016, p. 1155–1179.
+\item 
+B. H. Sigelman \emph{et al.}, « Dapper, a Large-Scale Distributed Systems Tracing Infrastructure », Google Technical Report, 2010.
+\item 
+Règlement (UE) 2016/679 (RGPD), art. 5 (minimisation des données).
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,11 @@
+JOURNAL  ../preuves/journaux/passe-B/locations.log
+  {"@timestamp":"2026-12-05T22:10:36.605904615Z","log":{"level":"INFO","logger":"hai913i.tp3.locations.service.ServiceLocations"},"process":{"pid":37393,"thread":{"name":"http-nio-8080-exec-7"}},"service":{"name":"locations","version":"1.0.0","node":{}},"message":"location.ouverte","trace_id":"40cd99c677e10279fba2dca60b66af3b","trace_flags":"01","span_id":"3023fc9d5152c402","location":{"reference":"L-0001","station_depart":"ST-COMEDIE","velo":"V-0006"},"ecs":{"version":"8.11"}}
+  trace_id=40cd99c677e10279fba2dca60b66af3b  span_id=3023fc9d5152c402
+
+TRACE  40cd99c677e10279fba2dca60b66af3b (59 spans, services : locations, parc, velos-frontend)
+  span « location.ouverture »  service=locations  tracer=hai913i.tp3.locations
+  TraceId=40cd99c677e10279fba2dca60b66af3b  SpanId=3023fc9d5152c402  ParentSpanId=9e209614c435fad4
+  statut=UNSET  duree=144.6 ms  evenements=[abonne.verifie, velo.retire]
+  attributs={"location.reference":"L-0001","location.station_depart":"ST-COMEDIE","location.velo":"V-0006","thread.id":"50","thread.name":"http-nio-8080-exec-7"}
+
+meme TraceId : OUI   meme SpanId : OUI

@@ -1,0 +1,16 @@
+trace 40cd99c677e10279fba2dca60b66af3b : 59 spans, 3 service(s) : locations, parc, velos-frontend
+racine : « action.louer » (velos-frontend, INTERNAL, span 830f8615bf345b35, ParentSpanId vide)
+
+arcs qui franchissent une frontiere de processus (parent -> enfant) :
+  locations/« POST » [CLIENT] span 1966de30f1e4189a
+    -> parc/« POST /stations/{code}/retrait » [SERVER] span 35060179dc4ca410  ParentSpanId=1966de30f1e4189a  TraceId=40cd99c677e10279fba2dca60b66af3b
+  locations/« GET » [CLIENT] span 07546cd53b709d69
+    -> parc/« GET /stations » [SERVER] span 594cdeddd8b7cc94  ParentSpanId=07546cd53b709d69  TraceId=40cd99c677e10279fba2dca60b66af3b
+  velos-frontend/« POST » [CLIENT] span 70626324879b5a4a
+    -> locations/« POST /locations » [SERVER] span 9e209614c435fad4  ParentSpanId=70626324879b5a4a  TraceId=40cd99c677e10279fba2dca60b66af3b
+  velos-frontend/« GET » [CLIENT] span 6b90719340d9303c
+    -> locations/« GET /stations » [SERVER] span 0974f5c2456f400c  ParentSpanId=6b90719340d9303c  TraceId=40cd99c677e10279fba2dca60b66af3b
+  velos-frontend/« GET » [CLIENT] span d96570f888a4f065
+    -> locations/« GET /locations » [SERVER] span 40f95a40b75e0abf  ParentSpanId=d96570f888a4f065  TraceId=40cd99c677e10279fba2dca60b66af3b
+
+5 arc(s) inter-processus ; 0 span(s) dont le parent manque a la trace.

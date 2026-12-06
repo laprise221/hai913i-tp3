@@ -1,0 +1,16 @@
+
+trace e47e2b6e3fbf9fb06e6119e455b497a3   9 span(s)
+--------------------------------------------------------------------------------------------
+POST /locations                                  10.0 ms  100 %  ####################  locations  ERREUR
+  location.ouverture                              7.8 ms   78 %  ################....  locations  ERREUR
+    POST                                          5.3 ms   53 %  ###########.........  locations  ERREUR
+      POST /stations/{code}/retrait               3.8 ms   38 %  ########............  parc-spoon  ERREUR
+        parc.retirer                              1.8 ms   18 %  ####................  parc-spoon  ERREUR
+          StationJpa.findById                     1.3 ms   13 %  ###.................  parc-spoon
+            Session.find hai913i.tp3.parc.de      0.6 ms    6 %  #...................  parc-spoon
+              SELECT parc.station                 0.2 ms    2 %  #...................  parc-spoon
+            Transaction.commit                    0.1 ms    1 %  #...................  parc-spoon
+--------------------------------------------------------------------------------------------
+services traverses : parc-spoon, locations
+tracers : io.opentelemetry.spring-data-1.8 | io.opentelemetry.tomcat-10.0 | io.opentelemetry.opentelemetry-instrumentation-annotations-1.16 | io.opentelemetry.hibernate-6.0 | io.opentelemetry.jdbc | hai913i.tp3.locations | io.opentelemetry.java-http-client
+parc.retirer {'code.function': 'retirer', 'code.namespace': 'hai913i.tp3.parc.service.ServiceParc', 'parc.code': 'ST-PEYROU'} {'code': 2}

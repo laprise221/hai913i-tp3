@@ -1,0 +1,37 @@
+trace df1fa1493ab0b12df47fd1079f57a90f : 59 span(s) avant, 59 apres
+
+spans touches (attribut retire = valeur qu il portait AVANT) :
+  locations       POST /locations                    span 0f0b2efa7815c5e7
+      - client.address = "0:0:0:0:0:0:0:1"
+      - user_agent.original = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.0.0 Safari/537.36"
+      - network.peer.port = "56558"
+      - network.peer.address = "0:0:0:0:0:0:0:1"
+  locations       GET /stations                      span 2da3865801d071ca
+      - client.address = "0:0:0:0:0:0:0:1"
+      - user_agent.original = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.0.0 Safari/537.36"
+      - network.peer.port = "56558"
+      - network.peer.address = "0:0:0:0:0:0:0:1"
+  locations       GET /locations                     span e496f0b1ad18c3be
+      - client.address = "0:0:0:0:0:0:0:1"
+      - user_agent.original = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.0.0 Safari/537.36"
+      - network.peer.port = "56558"
+      - network.peer.address = "0:0:0:0:0:0:0:1"
+  parc            POST /stations/{code}/retrait      span 5d36ea2b4586e15c
+      - client.address = "127.0.0.1"
+      - user_agent.original = "Java-http-client/17.0.21.1"
+      - network.peer.port = "41974"
+      - network.peer.address = "127.0.0.1"
+  parc            GET /stations                      span d19b1d132ac8e045
+      - client.address = "127.0.0.1"
+      - user_agent.original = "Java-http-client/17.0.21.1"
+      - network.peer.port = "41974"
+      - network.peer.address = "127.0.0.1"
+
+bilan :
+  client.address           retire de 5 span(s)
+  user_agent.original      retire de 5 span(s)
+  network.peer.port        retire de 5 span(s)
+  network.peer.address     retire de 5 span(s)
+  attributs : 342 -> 322 (20 de moins)
+  taille JSON des attributs : 11652 -> 10652 octets (-8.6 %)
+  spans presents des deux cotes : 59/59 (aucun span perdu, arbre intact)

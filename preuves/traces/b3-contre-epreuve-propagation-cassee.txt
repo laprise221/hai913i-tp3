@@ -1,0 +1,12 @@
+trace d28a9b65b13abe968f00e52853401a1e : 4 spans, 1 service(s) : velos-frontend
+racine : « action.louer » (velos-frontend, INTERNAL, span af20ec67660efbf0, ParentSpanId vide)
+
+arcs qui franchissent une frontiere de processus (parent -> enfant) :
+
+0 arc(s) inter-processus ; 0 span(s) dont le parent manque a la trace.
+AUCUNE frontiere franchie : la propagation n est PAS demontree par cette trace.
+
+Contre-epreuve, cote dorsal : le POST du navigateur parti a 2026-12-05T22:11:10.353000Z
+  trace c9e9a6f3cdda2162f92074a54a8241ba  racine « POST /locations » (locations) ParentSpanId=(vide)  debut +3.2 ms apres le POST du navigateur
+  trace 0a2fb96366c3e347ab16b174ee8d0f9a  racine « POST /locations » (locations) ParentSpanId=(vide)  debut +721.0 ms apres le POST du navigateur
+  trace afc1628b3f3661780eb8832a7af3247b  racine « POST /locations » (locations) ParentSpanId=(vide)  debut +827.4 ms apres le POST du navigateur

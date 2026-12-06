@@ -1,0 +1,97 @@
+1. copie de parc/ vers parc-spoon/ (sans target/)
+2. classpath du parc
+3. transformation Spoon
+  ServiceParc.stations  -> @WithSpan("parc.stations")
+  ServiceParc.station  -> @WithSpan("parc.station")
+  ServiceParc.disponibles  -> @WithSpan("parc.disponibles")
+  ServiceParc.retirer  -> @WithSpan("parc.retirer")
+  ServiceParc.deposer  -> @WithSpan("parc.deposer")
+  ServiceParc.indiceRotation  -> @WithSpan("parc.indice_rotation")
+  reimprime : hai913i/tp3/parc/service/ServiceParc.java
+6 méthode(s) instrumentée(s), 6 paramètre(s) annoté(s) -> /home/aly/Documents/MASTER GL/M2/S9/evoDesLogiciel/tp3/bonus/parc-spoon/src/main/java
+4. construction de parc-spoon, tests compris
+23:25:03.460 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [hai913i.tp3.parc.service.ServiceParcTest]: ServiceParcTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+23:25:03.512 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration hai913i.tp3.parc.Application for test class hai913i.tp3.parc.service.ServiceParcTest
+23:25:03.558 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [hai913i.tp3.parc.service.ServiceParcTest]: ServiceParcTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+23:25:03.560 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration hai913i.tp3.parc.Application for test class hai913i.tp3.parc.service.ServiceParcTest
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+23:25:06.000 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-GARE" parc.refus.motif="aucun_velo_disponible" {trace_id= span_id=}
+23:25:06.020 WARN  [ServiceParc] parc.depot.refuse parc.station.code="ST-ARCEAUX" parc.refus.motif="velo_pas_en_course" {trace_id= span_id=}
+23:25:06.024 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-PEYROU" parc.refus.motif="station_hors_service" {trace_id= span_id=}
+   Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.669 s -- in hai913i.tp3.parc.service.ServiceParcTest
+5. differentiel du code de production (parc -> parc-spoon)
+diff -ru "/home/aly/Documents/MASTER GL/M2/S9/evoDesLogiciel/tp3/bonus/parc/src/main/java/hai913i/tp3/parc/service/ServiceParc.java" "/home/aly/Documents/MASTER GL/M2/S9/evoDesLogiciel/tp3/bonus/parc-spoon/src/main/java/hai913i/tp3/parc/service/ServiceParc.java"
+--- "/home/aly/Documents/MASTER GL/M2/S9/evoDesLogiciel/tp3/bonus/parc/src/main/java/hai913i/tp3/parc/service/ServiceParc.java"	2026-12-05 23:00:01.000000000 +0100
++++ "/home/aly/Documents/MASTER GL/M2/S9/evoDesLogiciel/tp3/bonus/parc-spoon/src/main/java/hai913i/tp3/parc/service/ServiceParc.java"	2026-12-05 23:25:01.006388781 +0100
+@@ -54,19 +54,20 @@
+         this.consolidationMs = consolidationMs;
+     }
+ 
+-    public List<Station> stations() {
++    @WithSpan("parc.stations")public List<Station> stations() {
+         return depot.stations();
+     }
+ 
+-    public Station station(String code) {
++    @WithSpan("parc.station")public Station station(@SpanAttribute("parc.code")String code) {
+         return depot.parCode(code).orElseThrow(() -> new StationIntrouvable(code));
+     }
+ 
+-    public int disponibles(String code) {
++    @WithSpan("parc.disponibles")public int disponibles(@SpanAttribute("parc.code")String code) {
+         return depot.disponibles(code);
+     }
+ 
+-    /**
++    
++    @WithSpan("parc.retirer")/**
+      * Retire un vélo d'une station.
+      *
+      * @return le vélo retiré
+@@ -74,7 +75,7 @@
+      * @throws StationIndisponible la station est hors service
+      * @throws MouvementImpossible la station n'a plus aucun vélo disponible
+      */
+-    public Velo retirer(String code) {
++    public Velo retirer(@SpanAttribute("parc.code")String code) {
+         Station station = depot.parCode(code)
+                 .orElseThrow(() -> refus(RETRAIT_REFUSE, code, "station_inconnue",
+                                          new StationIntrouvable(code)));
+@@ -88,7 +89,8 @@
+         return new Velo(velo.identifiant(), null, EtatVelo.EN_COURSE);
+     }
+ 
+-    /**
++    
++    @WithSpan("parc.deposer")/**
+      * Dépose un vélo à une station.
+      *
+      * @return le vélo déposé
+@@ -97,7 +99,7 @@
+      * @throws MouvementImpossible le vélo est inconnu, il n'est pas en
+      *                             course, ou toutes les bornes sont occupées
+      */
+-    public Velo deposer(String code, String identifiant) {
++    public Velo deposer(@SpanAttribute("parc.code")String code, @SpanAttribute("parc.identifiant")String identifiant) {
+         Station station = depot.parCode(code)
+                 .orElseThrow(() -> refus(DEPOT_REFUSE, code, "station_inconnue",
+                                          new StationIntrouvable(code)));
+@@ -119,7 +121,8 @@
+         return new Velo(identifiant, code, EtatVelo.DISPONIBLE);
+     }
+ 
+-    /**
++    
++    @WithSpan("parc.indice_rotation")/**
+      * Consolide l'indice de rotation d'une station.
+      *
+      * <p>L'indice vaut, en pour cent, la part des vélos rattachés à la
+@@ -129,7 +132,7 @@
+      *
+      * @throws StationIntrouvable le code ne correspond à aucune station
+      */
+-    public int indiceRotation(String code) {
++    public int indiceRotation(@SpanAttribute("parc.code")String code) {
+         Station station = station(code);
+         List<Velo> velos = depot.velosDe(station.code());
+         return consolider(station.code(), velos);

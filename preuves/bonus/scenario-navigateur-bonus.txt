@@ -1,0 +1,14 @@
+frontal : http://localhost:4200/
+geste                              duree   trace_id                          resultat affiche
+----------------------------------------------------------------------------------------------------------------------------------
+1. ouvrir la page (rafraichir)       212 ms 79d852011112635e69c923e5bb00bb5d  6 stations, dont 4 louables
+2. louer a ST-COMEDIE                107 ms df1fa1493ab0b12df47fd1079f57a90f  location L-0003 ouverte : vélo V-0008
+3. rapport de L-0003                 611 ms 943780b4e21105ef7cd64a0adbf4b175  rapport de L-0003 établi
+4. louer a ST-PEYROU                 106 ms bc8b7e37a6035fb13a9d49517da3553e  refus-du-service (HTTP 503) — station hors service : ST-PEYROU
+5. louer a ST-GARE                   106 ms 2152cedf7f910632cf0a18178b928bcc  refus-du-service (HTTP 409) — aucun vélo disponible à la station ST-GARE
+6. rendre L-0003                     107 ms 65255b4470d1f6452b81d8437371d2ed  location L-0003 clôturée : 1 min, 1.05 €
+
+3 ligne(s) de journal du navigateur -> journaux/frontend.log
+  {"@timestamp":"2026-12-05T22:20:30.315Z","niveau":"INFO","service":"velos-frontend","message":"ui.location_confirmee","location.reference":"L-0003","location.station_depart":"ST-COMEDIE","trace_id":"df1fa1493ab0b12df47fd1079f57a90f","span_id":"f448d79e27bb94b7"}
+  {"@timestamp":"2026-12-05T22:20:31.025Z","niveau":"WARN","service":"velos-frontend","message":"ui.geste_refuse","geste.nom":"action.louer","geste.echec.categorie":"refus-du-service","http.response.status_code":503,"trace_id":"bc8b7e37a6035fb13a9d49517da3553e","span_id":"5625063923ce668c"}
+  {"@timestamp":"2026-12-05T22:20:31.132Z","niveau":"WARN","service":"velos-frontend","message":"ui.geste_refuse","geste.nom":"action.louer","geste.echec.categorie":"refus-du-service","http.response.status_code":409,"trace_id":"2152cedf7f910632cf0a18178b928bcc","span_id":"9ab350c822008e37"}

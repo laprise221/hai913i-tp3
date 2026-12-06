@@ -1,0 +1,5 @@
+
+=== scenario 11. parc-arrete
+but : Q2, l'indisponibilité RÉELLE du parc (service arrêté), à distinguer du refus « hors service ». TRACE : aucun span du parc, le span client HTTP est en ERROR avec une exception de connexion, location.ouverture en ERROR. JOURNAL : location.ouverture_echouee en ERROR, pile d appels comprise (cause : ConnectException). Le navigateur, lui, verrait un 503, comme pour ST-PEYROU.
+  -> HTTP 503  service du parc injoignable : http://localhost:8081
+  trace a219b0ae2b1da934b9fdc1c33d619f2c  POST /locations                          7 ms

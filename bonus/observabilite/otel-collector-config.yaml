@@ -1,0 +1,102 @@
+# OpenTelemetry Collector 0.162.0 (distribution « contrib ») — BONUS D2, D3, D4.
+#
+# Même rôle qu'en partie B : seul point d'entrée de la télémétrie, seul à
+# parler à Jaeger. Trois ajouts, chacun pour un bonus :
+#
+#   D2  processeur attributes/minimisation : retire des spans les attributs
+#       qui identifient le CLIENT réseau (adresse, port, agent utilisateur).
+#       Preuve avant / après sur la MÊME trace : le récepteur alimente deux
+#       pipelines de traces, l'une brute (vers sorties/avant.json), l'autre
+#       traitée (vers Jaeger et sorties/apres.json).
+#   D3  pipeline de métriques : reçoit la métrique velos.locations.ouvertures
+#       émise par le service des locations (et celles de l'agent, filtrées).
+#   D4  exportateur prometheus : expose les séries sur :8889, que le serveur
+#       Prometheus du docker-compose vient lire.
+#
+# Pourquoi « contrib » : la distribution de base n'a ni le processeur
+# attributes, ni filter, ni les exportateurs file et prometheus.
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+        cors:
+          allowed_origins:
+            - http://localhost:4200
+          max_age: 7200
+
+processors:
+  batch:
+    timeout: 1s
+
+  # D2 — minimisation au point de collecte.
+  #
+  # L'agent Java pose ces attributs sur chaque span serveur Tomcat et
+  # chaque span client HTTP (relevé en B1). Aucune des questions Q1, Q2, Q3
+  # n'en a besoin, et deux d'entre eux sont des données personnelles dès
+  # qu'un vrai navigateur est en face (adresse IP, empreinte du navigateur).
+  # Les retirer ICI, une seule fois, couvre les trois émetteurs, y compris
+  # ceux dont on ne contrôle pas le code (l'agent), et toute version future
+  # de l'agent qui les poserait encore.
+  attributes/minimisation:
+    actions:
+      - key: client.address
+        action: delete
+      - key: network.peer.address
+        action: delete
+      - key: network.peer.port
+        action: delete
+      - key: user_agent.original
+        action: delete
+
+  # D3/D4 — ne garder, dans la pipeline de métriques, que les métriques du
+  # métier. L'agent publie aussi des dizaines de métriques de la JVM et de
+  # HTTP : utiles ailleurs, mais hors de la question posée ici, et ce sont
+  # elles qui feraient grossir le nombre de séries.
+  filter/metier:
+    error_mode: ignore
+    metrics:
+      metric:
+        - 'not IsMatch(name, "^velos\\.")'
+
+exporters:
+  otlp_grpc/jaeger:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+
+  # D2 — les deux côtés de la comparaison, en OTLP/JSON, une ligne par lot.
+  file/avant:
+    path: /sorties/avant.json
+  file/apres:
+    path: /sorties/apres.json
+
+  # D4 — point de lecture pour Prometheus (modèle « pull »).
+  prometheus:
+    endpoint: 0.0.0.0:8889
+
+  debug:
+    verbosity: basic
+
+service:
+  pipelines:
+    # D2 : la pipeline BRUTE, témoin « avant ». Elle ne va qu'à un fichier.
+    traces/brut:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [file/avant]
+    # La pipeline réelle : minimisée, puis Jaeger (et le témoin « après »).
+    traces:
+      receivers: [otlp]
+      processors: [attributes/minimisation, batch]
+      exporters: [otlp_grpc/jaeger, file/apres, debug]
+    metrics:
+      receivers: [otlp]
+      processors: [filter/metier, batch]
+      exporters: [prometheus, debug]
+  telemetry:
+    logs:
+      level: info

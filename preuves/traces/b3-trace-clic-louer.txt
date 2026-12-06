@@ -1,0 +1,65 @@
+
+trace 40cd99c677e10279fba2dca60b66af3b   59 span(s)
+--------------------------------------------------------------------------------------------
+action.louer                                    266.3 ms  100 %  ####################  velos-frontend
+  POST                                          239.1 ms   90 %  ##################..  velos-frontend
+    POST /locations                             232.9 ms   87 %  #################...  locations
+      location.ouverture                        144.6 ms   54 %  ###########.........  locations
+        POST                                     28.6 ms   11 %  ##..................  locations
+          POST /stations/{code}/retrait          26.3 ms   10 %  ##..................  parc
+            StationJpa.findById                   1.9 ms    1 %  #...................  parc
+              Session.find hai913i.tp3.parc.      0.8 ms    0 %  #...................  parc
+                SELECT parc.station               0.2 ms    0 %  #...................  parc
+              Transaction.commit                  0.1 ms    0 %  #...................  parc
+            VeloJpa.findByCodeStationAndEtat      4.6 ms    2 %  #...................  parc
+              SELECT hai913i.tp3.parc.depot.      2.0 ms    1 %  #...................  parc
+                SELECT parc.velo                  0.2 ms    0 %  #...................  parc
+            VeloJpa.findById                      0.7 ms    0 %  #...................  parc
+              Session.find hai913i.tp3.parc.      0.4 ms    0 %  #...................  parc
+                SELECT parc.velo                  0.1 ms    0 %  #...................  parc
+            Transaction.commit                    7.5 ms    3 %  #...................  parc
+              UPDATE parc.velo                    0.3 ms    0 %  #...................  parc
+            VeloJpa.countByCodeStationAndEta      0.9 ms    0 %  #...................  parc
+              SELECT hai913i.tp3.parc.depot.      0.5 ms    0 %  #...................  parc
+                SELECT parc.velo                  0.1 ms    0 %  #...................  parc
+        LocationJpa.count                        20.0 ms    8 %  ##..................  locations
+          SELECT hai913i.tp3.locations.depot      5.3 ms    2 %  #...................  locations
+            SELECT locations.location             0.3 ms    0 %  #...................  locations
+        LocationJpa.save                         28.9 ms   11 %  ##..................  locations
+          Session.merge hai913i.tp3.location     27.1 ms   10 %  ##..................  locations
+            SELECT locations.location             0.2 ms    0 %  #...................  locations
+        Transaction.commit                       23.6 ms    9 %  ##..................  locations
+          INSERT locations.location               1.1 ms    0 %  #...................  locations
+  GET                                            17.5 ms    7 %  #...................  velos-frontend
+    GET /stations                                14.6 ms    5 %  #...................  locations
+      GET                                        11.6 ms    4 %  #...................  locations
+        GET /stations                             9.5 ms    4 %  #...................  parc
+          StationJpa.findAllByOrderByCodeAsc      2.0 ms    1 %  #...................  parc
+            SELECT hai913i.tp3.parc.depot.jp      1.2 ms    0 %  #...................  parc
+              SELECT parc.station                 0.1 ms    0 %  #...................  parc
+          VeloJpa.countByCodeStationAndEtat       1.5 ms    1 %  #...................  parc
+            SELECT hai913i.tp3.parc.depot.jp      0.8 ms    0 %  #...................  parc
+              SELECT parc.velo                    0.3 ms    0 %  #...................  parc
+          VeloJpa.countByCodeStationAndEtat       1.0 ms    0 %  #...................  parc
+            SELECT hai913i.tp3.parc.depot.jp      0.6 ms    0 %  #...................  parc
+              SELECT parc.velo                    0.2 ms    0 %  #...................  parc
+          VeloJpa.countByCodeStationAndEtat       0.9 ms    0 %  #...................  parc
+            SELECT hai913i.tp3.parc.depot.jp      0.5 ms    0 %  #...................  parc
+              SELECT parc.velo                    0.2 ms    0 %  #...................  parc
+          VeloJpa.countByCodeStationAndEtat       0.7 ms    0 %  #...................  parc
+            SELECT hai913i.tp3.parc.depot.jp      0.4 ms    0 %  #...................  parc
+              SELECT parc.velo                    0.1 ms    0 %  #...................  parc
+          VeloJpa.countByCodeStationAndEtat       0.6 ms    0 %  #...................  parc
+            SELECT hai913i.tp3.parc.depot.jp      0.4 ms    0 %  #...................  parc
+              SELECT parc.velo                    0.1 ms    0 %  #...................  parc
+          VeloJpa.countByCodeStationAndEtat       0.7 ms    0 %  #...................  parc
+            SELECT hai913i.tp3.parc.depot.jp      0.4 ms    0 %  #...................  parc
+              SELECT parc.velo                    0.1 ms    0 %  #...................  parc
+  GET                                             7.7 ms    3 %  #...................  velos-frontend
+    GET /locations                                5.1 ms    2 %  #...................  locations
+      LocationJpa.findAllByOrderByReferenceD      3.2 ms    1 %  #...................  locations
+        SELECT hai913i.tp3.locations.depot.j      2.6 ms    1 %  #...................  locations
+          SELECT locations.location               0.2 ms    0 %  #...................  locations
+--------------------------------------------------------------------------------------------
+services traverses : locations, parc, velos-frontend
+tracers : io.opentelemetry.jdbc | io.opentelemetry.java-http-client | io.opentelemetry.spring-data-1.8 | io.opentelemetry.hibernate-6.0 | io.opentelemetry.tomcat-10.0 | hai913i.tp3.locations | @opentelemetry/browser-instrumentation/fetch | hai913i.tp3.frontend

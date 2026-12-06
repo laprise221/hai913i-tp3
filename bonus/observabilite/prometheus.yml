@@ -1,0 +1,13 @@
+# Prometheus 3.8.0 — BONUS D4. Une seule cible : le Collector.
+#
+# Prometheus ne parle pas aux services : il lit le Collector, qui agrège ce
+# que les agents lui envoient en OTLP. La topologie de B1 reste donc valable
+# (tout passe par le Collector), avec un second backend en sortie.
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: collecteur-otel
+    static_configs:
+      - targets: ["collector:8889"]

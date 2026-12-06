@@ -1,0 +1,1 @@
+# fichiers produits par le Collector (D2) — recréés à chaque démarrage de la chaîne

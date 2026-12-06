@@ -1,0 +1,15 @@
+frontal : http://localhost:4200/?propagation=cassee
+geste                              duree   trace_id                          resultat affiche
+----------------------------------------------------------------------------------------------------------------------------------
+1. ouvrir la page (rafraichir)       110 ms 05f9e27a8babe9d5d94277f904aebc19  6 stations, dont 4 louables
+2. louer a ST-COMEDIE                105 ms d28a9b65b13abe968f00e52853401a1e  location L-0003 ouverte : vélo V-0008
+3. rapport de L-0003                 614 ms dcd058f64e258771b9a41428cbd775e4  rapport de L-0003 établi
+4. louer a ST-PEYROU                 106 ms 6ed3b1835709e415d71d78dfcd83399f  refus-du-service (HTTP 503) — station hors service : ST-PEYROU
+5. louer a ST-GARE                   106 ms 2cc6f31d57e87ec56326c18f8e5ecece  refus-du-service (HTTP 409) — aucun vélo disponible à la station ST-GARE
+6. rendre L-0003                     104 ms 294e39a5b3d1ea597c4e89f2b02f30af  location L-0003 clôturée : 1 min, 1.05 €
+
+4 ligne(s) de journal du navigateur -> journaux/frontend.log
+  {"niveau":"WARN","message":"telemetrie.propagation_desactivee","telemetrie.raison":"demonstration ?propagation=cassee"}
+  {"@timestamp":"2026-12-05T22:11:10.371Z","niveau":"INFO","service":"velos-frontend","message":"ui.location_confirmee","location.reference":"L-0003","location.station_depart":"ST-COMEDIE","trace_id":"d28a9b65b13abe968f00e52853401a1e","span_id":"af20ec67660efbf0"}
+  {"@timestamp":"2026-12-05T22:11:11.084Z","niveau":"WARN","service":"velos-frontend","message":"ui.geste_refuse","geste.nom":"action.louer","geste.echec.categorie":"refus-du-service","http.response.status_code":503,"trace_id":"6ed3b1835709e415d71d78dfcd83399f","span_id":"028afa17a8657da5"}
+  {"@timestamp":"2026-12-05T22:11:11.191Z","niveau":"WARN","service":"velos-frontend","message":"ui.geste_refuse","geste.nom":"action.louer","geste.echec.categorie":"refus-du-service","http.response.status_code":409,"trace_id":"2cc6f31d57e87ec56326c18f8e5ecece","span_id":"7c4648ea5cd87ddf"}

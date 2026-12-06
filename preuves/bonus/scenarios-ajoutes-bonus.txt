@@ -1,0 +1,18 @@
+
+=== scenario 9. station-inconnue
+but : Q2, le quatrième échec, que les sept scénarios fournis ne jouent pas : une station inconnue (404). TRACE : le span serveur du parc répond 404, location.ouverture passe en ERROR avec location.echec.etape=retrait_parc et location.echec.cause=StationInconnue. JOURNAUX : parc.retrait.refuse motif=station_inconnue (parc) et location.ouverture_echouee en WARN (locations), sous le même trace_id.
+  -> HTTP 404  station inconnue du parc : ST-AILLEURS
+  trace 0f91a05b703332a73e667f7c1933e913  POST /locations                          9 ms
+
+=== scenario 10. rapport-repete
+but : Q1, sur plusieurs échantillons : on ne conclut jamais sur un seul. Le rapport de L-0001, cinq fois de suite. TRACES : parc.consolidation_indice doit durer à peu près la même chose à chaque fois (≈ la valeur de parc.consolidation.duree_configuree_ms), alors que le premier appel paie en plus le chauffage (compilation des requêtes JPA, chargement de classes) côté locations.
+  -> HTTP 200  indiceRotation=100
+  -> HTTP 200  indiceRotation=100
+  -> HTTP 200  indiceRotation=100
+  -> HTTP 200  indiceRotation=100
+  -> HTTP 200  indiceRotation=100
+  trace 55f87a093f4ea293a8cf1feb40224af3  GET /locations/{reference}/rapport     509 ms
+  trace 5bff7c7a1254c68e2437c882ac440821  GET /locations/{reference}/rapport     510 ms
+  trace ecfcac3ee6de83e1b156328eac370546  GET /locations/{reference}/rapport     509 ms
+  trace ead586f8c0a4fb4b3b8103407b72e442  GET /locations/{reference}/rapport     509 ms
+  trace 9633e8938bcb1be70095a837714d52d2  GET /locations/{reference}/rapport     509 ms

@@ -1,0 +1,25 @@
+demarrage du service « parc » sur le port 8081 — Ctrl-C pour arreter
+agent OpenTelemetry attache, export OTLP/gRPC vers le Collector (localhost:4317)
+journal structure : journaux/parc.log
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[otel.javaagent 2026-12-05 23:20:07:056 +0100] [main] INFO io.opentelemetry.javaagent.tooling.VersionLogger - opentelemetry-javaagent - version: 2.32.0
+23:20:29.023 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-GARE" parc.refus.motif="aucun_velo_disponible" {trace_id=09a4f98b38063d6d5d344615bc1f679b span_id=b11e5ff390599ec5}
+23:20:29.065 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-PEYROU" parc.refus.motif="station_hors_service" {trace_id=94d6d273a30dde1b3b88a33dc845d0a3 span_id=3c73d4577d20bda4}
+23:20:29.081 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-AILLEURS" parc.refus.motif="station_inconnue" {trace_id=53754329ea6a2b8095f3d6a75a1d36f5 span_id=27bb5dae2568a101}
+23:20:29.204 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-GARE" parc.refus.motif="aucun_velo_disponible" {trace_id=5854866b6c168dd1fb450de85b747162 span_id=c154f4575911d10e}
+23:20:29.215 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-PEYROU" parc.refus.motif="station_hors_service" {trace_id=f4a02449a036eaba78c969de855fc7c1 span_id=4deeb35d7c5d5282}
+23:20:31.019 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-PEYROU" parc.refus.motif="station_hors_service" {trace_id=bc8b7e37a6035fb13a9d49517da3553e span_id=57573d0c127de7d5}
+23:20:31.127 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-GARE" parc.refus.motif="aucun_velo_disponible" {trace_id=2152cedf7f910632cf0a18178b928bcc span_id=269cc7b96cf6cd07}
+23:20:33.693 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-AILLEURS" parc.refus.motif="station_inconnue" {trace_id=0f91a05b703332a73e667f7c1933e913 span_id=a7bb93435f700510}
+23:21:39.494 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-GARE" parc.refus.motif="aucun_velo_disponible" {trace_id=47ce2085190f53204198905982109491 span_id=76a5bf90fa279571}
+23:21:39.503 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-PEYROU" parc.refus.motif="station_hors_service" {trace_id=60c9868edc2c4a18a9791ce730d3c27d span_id=9015000255d13248}
+23:21:40.090 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-AILLEURS" parc.refus.motif="station_inconnue" {trace_id=1adfa3d91f49a8e7862a70eea819e87a span_id=fd4ebd48e7c4b702}
+23:21:54.734 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-GARE" parc.refus.motif="aucun_velo_disponible" {trace_id=82276a4bfa7c4cb35f376e7344f56d4c span_id=1cd28da5df681ed6}
+23:21:54.744 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-PEYROU" parc.refus.motif="station_hors_service" {trace_id=8aa704b00af372966c6757146e2cd09d span_id=a92f137e81fc6826}
+23:21:55.333 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-AILLEURS" parc.refus.motif="station_inconnue" {trace_id=3c32add150f379216b2624a19e3d03e9 span_id=064d4f8c58402891}
+23:22:09.978 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-GARE" parc.refus.motif="aucun_velo_disponible" {trace_id=755ab754528413ef236b1edaaaff2c82 span_id=d6a7a393527809bf}
+23:22:09.986 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-PEYROU" parc.refus.motif="station_hors_service" {trace_id=8a8ab5f1bd513ab41feccddeacaefd41 span_id=1c2f2a08758ff50e}
+23:22:10.572 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-AILLEURS" parc.refus.motif="station_inconnue" {trace_id=6d938aac264417ea1d383108f2d36b1a span_id=7bdd1db86bce4cd4}
+23:22:25.214 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-GARE" parc.refus.motif="aucun_velo_disponible" {trace_id=c40cbe3afea96ec10d93ee536ef2736b span_id=330f6ae5052f2093}
+23:22:25.223 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-PEYROU" parc.refus.motif="station_hors_service" {trace_id=7c420499f72889b336f160b44b8f7db0 span_id=53adcb7271a6f8f1}
+23:22:25.808 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-AILLEURS" parc.refus.motif="station_inconnue" {trace_id=ccd03d98e5feb32eb96aa260427c3178 span_id=ce22f87ca95c389c}

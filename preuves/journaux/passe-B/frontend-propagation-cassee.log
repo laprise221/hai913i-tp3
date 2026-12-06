@@ -1,0 +1,4 @@
+{"niveau":"WARN","message":"telemetrie.propagation_desactivee","telemetrie.raison":"demonstration ?propagation=cassee"}
+{"@timestamp":"2026-12-05T22:11:10.371Z","niveau":"INFO","service":"velos-frontend","message":"ui.location_confirmee","location.reference":"L-0003","location.station_depart":"ST-COMEDIE","trace_id":"d28a9b65b13abe968f00e52853401a1e","span_id":"af20ec67660efbf0"}
+{"@timestamp":"2026-12-05T22:11:11.084Z","niveau":"WARN","service":"velos-frontend","message":"ui.geste_refuse","geste.nom":"action.louer","geste.echec.categorie":"refus-du-service","http.response.status_code":503,"trace_id":"6ed3b1835709e415d71d78dfcd83399f","span_id":"028afa17a8657da5"}
+{"@timestamp":"2026-12-05T22:11:11.191Z","niveau":"WARN","service":"velos-frontend","message":"ui.geste_refuse","geste.nom":"action.louer","geste.echec.categorie":"refus-du-service","http.response.status_code":409,"trace_id":"2cc6f31d57e87ec56326c18f8e5ecece","span_id":"7c4648ea5cd87ddf"}

@@ -1,0 +1,13 @@
+
+=== scenario 10. rapport-repete
+but : Q1, sur plusieurs échantillons : on ne conclut jamais sur un seul. Le rapport de L-0001, cinq fois de suite. TRACES : parc.consolidation_indice doit durer à peu près la même chose à chaque fois (≈ la valeur de parc.consolidation.duree_configuree_ms), alors que le premier appel paie en plus le chauffage (compilation des requêtes JPA, chargement de classes) côté locations.
+  -> HTTP 200  indiceRotation=100
+  -> HTTP 200  indiceRotation=100
+  -> HTTP 200  indiceRotation=100
+  -> HTTP 200  indiceRotation=100
+  -> HTTP 200  indiceRotation=100
+  trace eae999c17dccdd358f9ad5d0436a403a  GET /locations/{reference}/rapport    1249 ms
+  trace ca8cff7dbdf48a131541ceee619e694f  GET /locations/{reference}/rapport    1211 ms
+  trace 04f00008f8d9f177c2df031bfe328fe9  GET /locations/{reference}/rapport    1209 ms
+  trace 22691559801662be906efab42afd0edd  GET /locations/{reference}/rapport    1211 ms
+  trace a90b0ff43112eb0f72c92fb06e6663d9  GET /locations/{reference}/rapport    1209 ms

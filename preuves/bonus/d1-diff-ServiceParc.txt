@@ -1,0 +1,74 @@
+--- parc/src/main/java/hai913i/tp3/parc/service/ServiceParc.java	2026-12-05 23:00:01.000000000 +0100
++++ parc-spoon/src/main/java/hai913i/tp3/parc/service/ServiceParc.java	2026-12-05 23:25:01.006388781 +0100
+@@ -54,19 +54,20 @@
+         this.consolidationMs = consolidationMs;
+     }
+ 
+-    public List<Station> stations() {
++    @WithSpan("parc.stations")public List<Station> stations() {
+         return depot.stations();
+     }
+ 
+-    public Station station(String code) {
++    @WithSpan("parc.station")public Station station(@SpanAttribute("parc.code")String code) {
+         return depot.parCode(code).orElseThrow(() -> new StationIntrouvable(code));
+     }
+ 
+-    public int disponibles(String code) {
++    @WithSpan("parc.disponibles")public int disponibles(@SpanAttribute("parc.code")String code) {
+         return depot.disponibles(code);
+     }
+ 
+-    /**
++    
++    @WithSpan("parc.retirer")/**
+      * Retire un vélo d'une station.
+      *
+      * @return le vélo retiré
+@@ -74,7 +75,7 @@
+      * @throws StationIndisponible la station est hors service
+      * @throws MouvementImpossible la station n'a plus aucun vélo disponible
+      */
+-    public Velo retirer(String code) {
++    public Velo retirer(@SpanAttribute("parc.code")String code) {
+         Station station = depot.parCode(code)
+                 .orElseThrow(() -> refus(RETRAIT_REFUSE, code, "station_inconnue",
+                                          new StationIntrouvable(code)));
+@@ -88,7 +89,8 @@
+         return new Velo(velo.identifiant(), null, EtatVelo.EN_COURSE);
+     }
+ 
+-    /**
++    
++    @WithSpan("parc.deposer")/**
+      * Dépose un vélo à une station.
+      *
+      * @return le vélo déposé
+@@ -97,7 +99,7 @@
+      * @throws MouvementImpossible le vélo est inconnu, il n'est pas en
+      *                             course, ou toutes les bornes sont occupées
+      */
+-    public Velo deposer(String code, String identifiant) {
++    public Velo deposer(@SpanAttribute("parc.code")String code, @SpanAttribute("parc.identifiant")String identifiant) {
+         Station station = depot.parCode(code)
+                 .orElseThrow(() -> refus(DEPOT_REFUSE, code, "station_inconnue",
+                                          new StationIntrouvable(code)));
+@@ -119,7 +121,8 @@
+         return new Velo(identifiant, code, EtatVelo.DISPONIBLE);
+     }
+ 
+-    /**
++    
++    @WithSpan("parc.indice_rotation")/**
+      * Consolide l'indice de rotation d'une station.
+      *
+      * <p>L'indice vaut, en pour cent, la part des vélos rattachés à la
+@@ -129,7 +132,7 @@
+      *
+      * @throws StationIntrouvable le code ne correspond à aucune station
+      */
+-    public int indiceRotation(String code) {
++    public int indiceRotation(@SpanAttribute("parc.code")String code) {
+         Station station = station(code);
+         List<Velo> velos = depot.velosDe(station.code());
+         return consolider(station.code(), velos);

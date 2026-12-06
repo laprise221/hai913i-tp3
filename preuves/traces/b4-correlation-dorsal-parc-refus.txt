@@ -1,0 +1,11 @@
+JOURNAL  ../preuves/journaux/passe-B/parc.log
+  {"@timestamp":"2026-12-05T22:11:11.186757418Z","log":{"level":"WARN","logger":"hai913i.tp3.parc.service.ServiceParc"},"process":{"pid":37247,"thread":{"name":"http-nio-8081-exec-5"}},"service":{"name":"parc","version":"1.0.0","node":{}},"message":"parc.retrait.refuse","trace_id":"afc1628b3f3661780eb8832a7af3247b","trace_flags":"03","span_id":"1c0213e8ac2f1077","parc":{"station":{"code":"ST-GARE"},"refus":{"motif":"aucun_velo_disponible"}},"ecs":{"version":"8.11"}}
+  trace_id=afc1628b3f3661780eb8832a7af3247b  span_id=1c0213e8ac2f1077
+
+TRACE  afc1628b3f3661780eb8832a7af3247b (11 spans, services : parc, locations)
+  span « POST /stations/{code}/retrait »  service=parc  tracer=io.opentelemetry.tomcat-10.0
+  TraceId=afc1628b3f3661780eb8832a7af3247b  SpanId=1c0213e8ac2f1077  ParentSpanId=0bb8d09d69e92ab2
+  statut=UNSET  duree=3.8 ms  evenements=[]
+  attributs={"client.address":"127.0.0.1","http.request.method":"POST","http.response.status_code":"409","http.route":"/stations/{code}/retrait","network.peer.address":"127.0.0.1","network.peer.port":"57206","network.protocol.version":"1.1","server.address":"localhost","server.port":"8081","thread.id":"47","thread.name":"http-nio-8081-exec-5","url.path":"/stations/ST-GARE/retrait","url.scheme":"http","user_agent.original":"Java-http-client/17.0.21.1"}
+
+meme TraceId : OUI   meme SpanId : OUI

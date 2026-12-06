@@ -1,0 +1,13 @@
+demarrage du service « parc » sur le port 8081 — Ctrl-C pour arreter
+agent OpenTelemetry attache, export OTLP/gRPC vers le Collector (localhost:4317)
+journal structure : journaux/parc.log
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[otel.javaagent 2026-12-05 23:10:19:655 +0100] [main] INFO io.opentelemetry.javaagent.tooling.VersionLogger - opentelemetry-javaagent - version: 2.32.0
+23:10:37.318 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-PEYROU" parc.refus.motif="station_hors_service" {trace_id=b5c344dcd1cbc381f5ea4dcaff9f749c span_id=45839603c3be0959}
+23:10:37.416 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-GARE" parc.refus.motif="aucun_velo_disponible" {trace_id=729f4f694a3c9ccc9236df99d92fc05e span_id=a617aae22c7aee5e}
+23:10:42.951 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-GARE" parc.refus.motif="aucun_velo_disponible" {trace_id=83b3b60aec6883dc32a56997efba1b08 span_id=4cb9f526787a2fc2}
+23:10:42.962 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-PEYROU" parc.refus.motif="station_hors_service" {trace_id=6c177144498a0fa65e0432dce1ca76e2 span_id=81b5527a4b799ba6}
+23:10:43.555 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-AILLEURS" parc.refus.motif="station_inconnue" {trace_id=a2237078ea9d804f9a41f364a80c72ba span_id=4aeed66236fc9f25}
+23:11:02.560 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-AILLEURS" parc.refus.motif="station_inconnue" {trace_id=4b523ed240ff503c2ccd1859a07bd850 span_id=24a016f7010871bb}
+23:11:11.078 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-PEYROU" parc.refus.motif="station_hors_service" {trace_id=0a2fb96366c3e347ab16b174ee8d0f9a span_id=0ef4cf42a5f961fd}
+23:11:11.186 WARN  [ServiceParc] parc.retrait.refuse parc.station.code="ST-GARE" parc.refus.motif="aucun_velo_disponible" {trace_id=afc1628b3f3661780eb8832a7af3247b span_id=1c0213e8ac2f1077}
